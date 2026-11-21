@@ -1,0 +1,35 @@
+/* Align action groups without changing DOM/tab order or spatial controls. */
+.actions,.header-actions,.ec-hero-actions,.news-search-actions,
+.download-search .actions,.cal-course-actions,.demo-cart-buttons,
+.demo-member-actions,.demo-modal-actions,.form-actions,.row-actions,.toolbar {
+  display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;
+}
+.news-search-actions{grid-column:1/-1}
+.actions>.btn,.header-actions>.btn,.ec-hero-actions>button,
+.news-search-actions>.btn,.cal-course-actions>.btn,.demo-modal-actions>.btn {
+  flex:0 1 auto;width:auto;max-width:100%;
+}
+.course-card .bottom{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.course-card .bottom>.btn{margin-inline-start:auto;width:auto;max-width:100%}
+.section-title>.btn,.cal-list-title>.btn,.search-banner>.btn {
+  margin-inline-start:auto;align-self:flex-end;
+}
+.feature-card>.text-link,.registration-callout>div>.btn,
+.panel>.btn,.demo-modal>.btn {
+  display:flex;width:fit-content;max-width:100%;margin-inline-start:auto;
+}
+.panel.empty{text-align:right}
+.cal-course-actions{margin-inline-start:auto}
+.cal-nav{margin-inline-start:auto}
+td:has(>button),td:has(>.row-actions){text-align:right}
+.login-fields>button{justify-self:end;width:fit-content;max-width:100%}
+.top-actions{justify-content:flex-end;margin-inline-start:auto;flex-wrap:wrap}
+.menu{justify-content:flex-end}
+.footer-grid p:has(>button){text-align:right}
+@media(max-width:760px){
+  .section-title>.btn,.search-banner>.btn{align-self:flex-end}
+  .news-search-actions,.demo-modal-actions,.cal-course-actions{justify-content:flex-end}
+  .cal-course-actions .btn,.download-card>.btn{width:auto;max-width:100%}
+  .download-card>.btn{margin-inline-start:auto}
+  .news-search-actions button,.actions button,.form-actions button{min-height:44px}
+}

@@ -1,0 +1,9 @@
+行事曆樣式修復（2026-11-19）
+
+問題：新版 app.js 把行事曆日期與課程改成獨立 button，但舊 CSS 尚未對新按鈕設定樣式，導致出現灰色預設按鈕、課名被擠成直排。
+
+安裝：將 wwwroot/css/education-center.css 複製到 C:\NTCUTrainingWeb\wwwroot\css\education-center.css 覆蓋同名檔案。無需覆蓋 app.js、不必修改後端或資料庫。
+
+重新整理：Chrome Ctrl+F5；若仍是舊樣式，可在 DevTools Network 確認 /css/education-center.css 回傳 200 並停用快取。
+
+保留：課程彈窗、影片試播、選課清單、個人行事曆及 RWD。

@@ -1,0 +1,79 @@
+/* 全前台共通 RWD 與無障礙增補。保留既有品牌設計。 */
+html{font-size:100%;scroll-padding-top:1rem}
+body{overflow-x:hidden}
+#main:focus,#app h1:focus{outline:none}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.skip:focus{position:fixed;left:1rem;top:1rem;background:#fff;color:#143d32;z-index:99999;border:3px solid #194c3e;border-radius:.3rem}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #b65300!important;outline-offset:3px!important}
+button,select,input,textarea{max-width:100%}
+button,.btn{min-height:44px}
+input,select,textarea{min-height:44px}
+textarea{min-height:100px}
+img,video,iframe{max-width:100%}
+video{height:auto}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.table-wrap:focus-visible{outline:3px solid #b65300}
+#nav button[aria-current=page]{border-bottom-color:#ffd679}
+.mobile-menu-toggle{display:none;border:2px solid #f6d28d;border-radius:6px;background:#1c765f;color:#fff;font-weight:750;padding:10px 16px;min-height:44px}
+/* AA 的色彩對比需以實際畫面逐頁實測；此處避免淺色細字與極小字 */
+.muted,.hint,.caption,.small{color:#4c625b}
+.cal-date-button,.cal-event-name{min-height:36px}
+.cal-grid .cal-cell{min-width:0}
+.cal-event-name{overflow-wrap:anywhere;line-height:1.4}
+.demo-modal-backdrop{overflow-y:auto}
+.demo-modal{max-width:min(720px,100%);max-height:calc(100dvh - 32px);overflow-y:auto}
+.demo-modal video{width:100%;height:auto}
+@media(max-width:900px){
+ .cal-layout{grid-template-columns:minmax(0,1fr)!important}
+ .cal-sidebar{display:grid;grid-template-columns:minmax(0,1fr)!important}
+ .form-grid,.grid.two{grid-template-columns:minmax(0,1fr)!important}
+ .video-layout{grid-template-columns:minmax(0,1fr)!important}
+ .demo-member-overview{display:flex;flex-direction:column;align-items:stretch;gap:1rem}
+ .demo-member-kpis{flex-wrap:wrap}
+}
+@media(max-width:760px){
+ .mobile-menu-toggle{display:block;width:100%;text-align:left;margin:0;padding:12px 15px}
+ #nav{display:none!important}
+ #nav.mobile-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:5px 0 12px}
+ #nav button{min-height:44px!important;text-align:left;padding:12px!important}
+ .topbar,.headrow{align-items:flex-start}
+ .headrow{gap:12px}
+ .header-actions{flex-wrap:wrap}
+ .ec-slide-copy{padding-left:0;padding-right:0}
+ .cal-panel,.cal-filter,.panel{max-width:100%}
+ .cal-layout{gap:16px}
+ .demo-cart-items li{flex-wrap:wrap}
+ .demo-cart-buttons{flex-wrap:wrap}
+ .actions{flex-wrap:wrap}
+ .ec-slide-copy h1{font-size:clamp(1.75rem,7vw,2.5rem)}
+ .cal-event-name{font-size:11px;padding:4px 2px}
+ .cal-cell{min-height:70px}
+}
+@media(max-width:480px){
+ .wrap{padding-left:14px;padding-right:14px}
+ #nav.mobile-open{grid-template-columns:1fr}
+ .brand strong{font-size:1rem}
+ .brand small{letter-spacing:0;font-size:.65rem}
+ .header-actions .btn{flex:1 1 auto}
+ .cal-panel{padding:10px}
+ .cal-grid,.cal-weekdays{gap:2px}
+ .cal-day{padding:2px}
+ .cal-cell{min-height:61px}
+ .cal-event-name{font-size:10px;line-height:1.28}
+ .cal-number{font-size:12px}
+ .cal-heading{flex-wrap:wrap}
+ .demo-modal-backdrop{padding:8px}
+ .demo-modal{padding:16px;max-height:calc(100dvh - 16px)}
+ .demo-member-kpis>div{min-width:0;flex:1 1 30%}
+ .ec-slide-art{min-height:210px}
+ .ec-art-circle{width:190px;height:190px}
+ .btn{white-space:normal;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(forced-colors:active){
+ .cal-day.selected,.btn:focus-visible{outline:2px solid Highlight!important}
+ .ec-dot.active{outline:2px solid Highlight}
+}

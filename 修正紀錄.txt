@@ -1,0 +1,3 @@
+修正 CS8110 三處：先讀取登入者 ID，再將變數傳入 EF Core LINQ 查詢。
+修正 CS8604 一處：已通過長度檢查的密碼使用 null-forgiving operator。
+注意：此環境未安裝 .NET SDK，尚未實際執行 dotnet build。

@@ -1,0 +1,22 @@
+/* NTCU Hero headline — explicitly remove accidental rectangular framing.
+   Does not affect controls, layout, focus outlines, or other sections. */
+.ec-hero .ec-slide-copy h1,
+.ec-hero .ec-slide-copy h1 em,
+.ec-hero .ec-slide-copy h1 span,
+.ec-hero .ec-slide-copy h1 strong {
+  border: none !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  text-decoration: none !important;
+}
+.ec-hero .ec-slide-copy h1::before,
+.ec-hero .ec-slide-copy h1::after,
+.ec-hero .ec-slide-copy h1 em::before,
+.ec-hero .ec-slide-copy h1 em::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+}

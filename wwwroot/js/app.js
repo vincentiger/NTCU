@@ -1,0 +1,335 @@
+'use strict';
+const $ = (s,root=document) => root.querySelector(s);
+const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+let state={csrf:'',user:null,demoPreview:sessionStorage.getItem('ntcu-guest-mode')!=='1',demoSchedules:[],courses:[],my:[],announcements:[],faqs:[],page:'home',watchTimer:null,watchSession:null,activeCourse:null,schedules:[],calendar:{courses:{month:'2026-11',day:'',keyword:'',category:'全部',status:'全部'},mine:{month:'2026-11',day:'',keyword:'',category:'全部',status:'全部'}}};
+// 選課清單僅供前台流程展示；與正式選修 API / 研習時數分離。
+const DEMO_CART_KEY='ntcu-demo-course-cart-v1';
+function getDemoCart(){try{const value=JSON.parse(localStorage.getItem(DEMO_CART_KEY)||'[]');return Array.isArray(value)?value.map(Number).filter(Number.isInteger):[]}catch{return []}}
+let demoCart=getDemoCart();
+function saveDemoCart(){localStorage.setItem(DEMO_CART_KEY,JSON.stringify(demoCart))}
+// 2026 年 11 月示範課表：非後台公告排程，僅用於展示月曆課名與課程詳細視窗。
+const demoDates=[{day:3,index:0},{day:10,index:1},{day:17,index:2},{day:20,index:0},{day:24,index:1},{day:27,index:2}];
+function demoEventsFor(ym){if(ym!=='2026-11')return [];return demoDates.map(e=>({...e,course:state.courses[e.index]})).filter(e=>!!e.course)}
+function demoPreviewCourse(id){return state.courses.find(c=>c.id===Number(id))}
+function demoCartSection(){const items=demoCart.map(demoPreviewCourse).filter(Boolean);return `<section class="demo-cart panel" id="demoSelectionList" aria-label="選課清單"><div class="demo-cart-heading"><div><span class="kicker">COURSE SELECTION</span><h2>選課清單 <span class="cal-result-count">${items.length} 門</span></h2><p class="muted small">選擇想參加的課程，完成確認後即可查看清單。</p></div></div>${items.length?`<ul class="demo-cart-items">${items.map(c=>`<li><div><strong>${escapeHtml(c.name)}</strong><small>${escapeHtml(c.category)} · 研習目標 ${fmtTime(c.requiredSeconds)}</small></div><div class="demo-cart-buttons"><button type="button" class="btn outline" data-demo-detail="${c.id}">查看介紹</button><button type="button" class="btn light" data-demo-remove="${c.id}" aria-label="從選課清單移除 ${escapeHtml(c.name)}">移除</button></div></li>`).join('')}</ul>`:'<p class="demo-cart-empty">尚未加入課程。請點選月曆內的課程名稱，開啟介紹後按「加入選課清單」。</p>'}</section>`}
+let demoModalLastFocus=null;
+function closeDemoDetail(){const node=document.getElementById('demoCourseDialog');if(!node)return;const video=node.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load()}node.remove();demoModalLastFocus?.focus?.();demoModalLastFocus=null}
+function openDemoDetail(id){const c=demoPreviewCourse(id);if(!c){toast('找不到此課程，請重新整理。');return}closeDemoDetail();demoModalLastFocus=document.activeElement;const schedule=scheduleOf(c.id);const inCart=demoCart.includes(c.id);const owned=state.my.some(x=>x.id===c.id);const content=`<div class="demo-modal-backdrop" id="demoCourseDialog"><section class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoCourseHeading" tabindex="-1"><button class="demo-modal-close" type="button" data-demo-close aria-label="關閉課程介紹">×</button><span class="kicker">COURSE INTRODUCTION · 課程介紹</span><h2 id="demoCourseHeading">${escapeHtml(c.name)}</h2><p class="demo-modal-category">${escapeHtml(c.category)}　·　研習目標 ${fmtTime(c.requiredSeconds)}</p><p class="demo-modal-description">${escapeHtml(c.description)}</p><div class="demo-modal-video"><video controls playsinline preload="metadata" src="/videos/demo.mp4" aria-label="課程介紹影片"></video></div><p class="demo-modal-hint">請先觀看課程介紹，確認內容後再加入選課清單。</p><p class="demo-modal-meta">${schedule?'管理端排程：'+dateText(schedule.openDate)+' ～ '+dateText(schedule.closeDate):'正式開課日期待管理端公告'}${owned?'　｜　你已正式選修此課程':''}</p><div class="demo-modal-actions"><button class="btn primary" type="button" data-demo-add="${c.id}" ${inCart?'disabled':''}>${inCart?'已加入選課清單':'＋ 加入選課清單'}</button><button class="btn light" type="button" data-demo-close>返回行事曆</button></div></section></div>`;document.body.insertAdjacentHTML('beforeend',content);document.querySelector('.demo-modal')?.focus()}
+function refreshDemoCart(){if(state.page==='courses')render('courses')}
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime=s=>{s=Math.max(0,Math.floor(s||0));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+function toast(message){let e=$('#toast');e.textContent=message;e.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove('show'),4000)}
+async function api(path,{method='GET',body}={}){
+  const r=await fetch('/api'+path,{method,credentials:'same-origin',headers:{...(method!=='GET'?{'X-CSRF-TOKEN':state.csrf,'Content-Type':'application/json'}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+  let data;try{data=await r.json()}catch{data={error:'伺服器回傳格式有誤'}}
+  if(!r.ok)throw Error(data.error||data.title||`伺服器錯誤 ${r.status}`);
+  return data;
+}
+async function loadAll(){let d=await api('/session');state.csrf=d.csrf;state.user=d.user;let [courses,announcements,faqs,schedules]=await Promise.all([api('/courses'),api('/announcements'),api('/faq'),api('/course-schedules')]);Object.assign(state,{courses,announcements,faqs,schedules});await reloadMy();updateHeader()}
+function buildDemoMy(){return state.courses.slice(0,3).map((c,i)=>({...c,hasVideo:true,watchedSeconds:[c.requiredSeconds,Math.round(c.requiredSeconds*.42),0][i],bestScore:[92,-1,-1][i],completed:i===0,passed:i===0}))}
+function setDemoSchedules(){state.demoSchedules=state.courses.slice(0,3).map((c,i)=>({courseId:c.id,openDate:['2026-11-03','2026-11-10','2026-11-17'][i],closeDate:['2026-11-29','2026-11-30','2026-11-30'][i]}))}
+async function reloadMy(){state.demoPreview=!state.user&&sessionStorage.getItem('ntcu-guest-mode')!=='1';state.my=state.demoPreview?buildDemoMy():await api('/my-courses');if(state.demoPreview)setDemoSchedules()}
+
+function updateHeader(){const signedIn=!!state.user||state.demoPreview;$('#loginNav').classList.toggle('hidden',signedIn);$('#registerNav').classList.toggle('hidden',signedIn);$('#logoutNav').classList.toggle('hidden',!signedIn);const w=$('#welcome');w.classList.toggle('hidden',!signedIn);w.textContent=signedIn?`您好，${state.user?state.user.name:(demoStore('profile',{name:'教師'}).name||'教師').replace(/^示範教師$/,'教師')}`:'';$('#loginNav').textContent='會員登入'}
+function stopWatch(){if(state.watchTimer){clearInterval(state.watchTimer);state.watchTimer=null}const v=$('#learningVideo');if(v)v.pause();state.watchSession=null}
+function nav(page,params={}){closeDemoDetail();stopWatch();state.page=page;$$('#nav button').forEach(x=>{const active=x.dataset.page===page;x.classList.toggle('on',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});render(page,params);window.scrollTo(0,0);requestAnimationFrame(()=>{const heading=$('#app h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}})}
+function head(title,description=''){
+ const portraits={news:1,courses:2,mine:3,progress:4,survey:5,faq:6,downloads:7,contact:8,profile:9,assistant:6,login:9,register:9,forgot:9,reset:9,watch:3,exam:4};
+ const portrait=String(portraits[state.page]??1).padStart(2,'0');
+ return `<div class="page-head page-head-illustrated"><div class="page-head-copy"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p></div><img class="page-head-portrait page-head-portrait-image" src="/images/b${portrait}.png?v=20261121-transparent1" alt="" aria-hidden="true" width="170" height="170"></div>`;
+}
+function assistantPage(){
+ return head('AI 助理','網站操作解答與教材內文檢索，提供可追溯的資料來源')+`<section class="ai-layout" aria-label="網站 AI 助理">
+ <div class="panel ai-main">
+  <div class="ai-head"><div class="ai-orb" aria-hidden="true">✦</div><div><h2>有什麼可以幫你？</h2><p>可以詢問選課、影片時數、測驗、研習證明，或直接搜尋教材內容。</p></div></div>
+  <div id="assistantConversation" class="ai-conversation" aria-label="問答紀錄" aria-live="polite" aria-relevant="additions text">
+    <div class="ai-msg ai-response"><strong>網站助理</strong><p>您好！請選擇常見問題，或輸入想查詢的網站功能與教材關鍵字。我會列出回答依據。</p></div>
+  </div>
+  <form id="assistantAskForm" class="ai-form"><label for="assistantQuestion">輸入問題或教材關鍵字</label><div class="ai-input-row"><textarea id="assistantQuestion" name="question" maxlength="300" rows="2" required placeholder="例如：觀看時數怎麼計算？" aria-describedby="assistantHelp"></textarea><button class="btn primary" id="assistantSubmit" type="submit">送出問題</button></div>
+  <p id="assistantHelp" class="ai-help">目前提供網站內容檢索及來源摘要，不會把找不到的內容當作事實。請勿輸入身分證字號或密碼。</p></form>
+ </div><aside class="panel ai-side"><h2>常見問題</h2><div class="ai-suggestions">${['如何選課？','有效觀看時數怎麼計算？','如何取得研習證明？','忘記密碼怎麼辦？','教材在哪裡下載？','線上測驗可以重考嗎？'].map(q=>`<button type="button" class="ai-prompt" data-ai-prompt="${escapeHtml(q)}">${escapeHtml(q)} <span aria-hidden="true">›</span></button>`).join('')}</div>
+ <div class="ai-tip"><strong>資料來源</strong><p>網站使用說明、常見問答、已發布課程、公告，以及你有權查看的下載教材。</p><p>PDF 暫提供標題與分類搜尋；文字及部分 Office 文件可檢索內文。</p></div></aside>
+ </section>`;
+}
+let assistantBusy=false;
+function appendAssistantMessage(role,message,sources=[]){
+ const log=document.getElementById('assistantConversation');if(!log)return;
+ const el=document.createElement('article');el.className='ai-msg '+(role==='user'?'ai-question':'ai-response');
+ const label=document.createElement('strong');label.textContent=role==='user'?'我的問題':'網站助理';
+ const content=document.createElement('p');content.textContent=message;
+ el.append(label,content);
+ if(sources.length){const box=document.createElement('div');box.className='ai-sources';const title=document.createElement('b');title.textContent='查詢來源';box.append(title);const list=document.createElement('ul');
+  for(const src of sources){const li=document.createElement('li');const a=document.createElement('a');a.href=src.url;a.textContent=`${src.title}（${src.type}）`;if(src.url.startsWith('/api/downloads/'))a.setAttribute('download','');li.append(a);list.append(li)}box.append(list);el.append(box)}
+ log.append(el);log.scrollTop=log.scrollHeight;
+}
+async function askAssistant(question){
+ const q=question.trim();if(assistantBusy||q.length<2)return;
+ assistantBusy=true;const btn=document.getElementById('assistantSubmit');if(btn){btn.disabled=true;btn.textContent='查詢中…'}
+ appendAssistantMessage('user',q);
+ const inp=document.getElementById('assistantQuestion');if(inp)inp.value='';
+ try{const result=await api('/assistant/ask',{method:'POST',body:{question:q}});appendAssistantMessage('assistant',result.answer,result.sources||[])}
+ catch(error){appendAssistantMessage('assistant','目前查詢未成功：'+error.message+'。請稍後重試。')}
+ finally{assistantBusy=false;const current=document.getElementById('assistantSubmit');if(current){current.disabled=false;current.textContent='送出問題'}document.getElementById('assistantQuestion')?.focus()}
+}
+document.addEventListener('submit',ev=>{if(ev.target.id!=='assistantAskForm')return;ev.preventDefault();askAssistant(document.getElementById('assistantQuestion')?.value||'')});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ai-prompt]');if(b)askAssistant(b.dataset.aiPrompt)});
+function needLogin(){return `<div class="panel empty"><strong>請先登入會員</strong><p>登入後即可選修、觀看影片及查詢個人研習成果。</p><button class="btn primary" data-page="login">會員登入</button><button class="btn light" data-page="register">註冊新帳號</button></div>`}
+function render(page,params={}){
+ const app=$('#app'); if(!state.user&&!state.demoPreview&&['mine','progress','profile','survey','watch','exam'].includes(page)){app.innerHTML=head('會員專區')+needLogin();return}
+ const views={home:homePage,news:newsPage,courses:coursesPage,mine:minePage,progress:progressPage,login:loginPage,register:registerPage,forgot:forgotPage,reset:resetPage,profile:profilePage,faq:faqPage,downloads:downloadPage,contact:contactPage,assistant:assistantPage,survey:surveyPage,watch:watchPage,exam:examPage};
+ app.innerHTML=(state.demoPreview&&demoViews[page]?demoViews[page](params):(views[page]||homePage)(params));
+ if(page==='downloads')loadDownloadLibrary();
+ if(state.demoPreview){if(page==='watch')initDemoWatch(params.id);return}
+ if(page==='watch')initWatch(params.id);
+ if(page==='exam')initExam(params.id);
+ if(page==='profile')loadProfile();
+}
+function homePage(){
+ ecSlideIndex=0;
+ const picks=state.courses.slice(0,4);
+ const slides=[
+  ['文化理解・專業成長','原住民族教育師資<br>線上研習課程平台','讓文化走進教室，讓教育持續發光。透過線上課程、影片學習與測驗，陪伴每一位教育工作者累積專業。','探索研習課程','courses'],
+  ['自主學習・數位連結','依自己的步調<br>開啟學習旅程','從選課行事曆找到合適課程，隨時查看觀看進度、測驗成績與研習成果。','前往我的課程','mine'],
+  ['多元視野・共享資源','共享文化知識<br>拓展教學視野','掌握研習消息，探索教材與教學資源，將每一次學習帶回教育現場。','查看最新公告','news']
+ ];
+ return `<div class="educat-home">
+ <section class="ec-hero educat-slider" aria-label="研習平台主視覺輪播" aria-roledescription="輪播">
+ ${slides.map((s,i)=>`<div class="ec-slide" data-ec-slide="${i}" ${i?'hidden':''} role="group" aria-label="第 ${i+1} 張，共 ${slides.length} 張"><div class="ec-slide-copy"><span class="ec-eyebrow">${s[0]}</span><${i?'h2':'h1'}>${s[1]}</${i?'h2':'h1'}><span class="educat-title-rule" aria-hidden="true"></span><p>${s[2]}</p><div class="ec-hero-actions"><button type="button" class="ec-hero-cta" data-page="${s[4]}">${s[3]} <span aria-hidden="true">→</span></button></div></div></div>`).join('')}
+ <div id="ecSlideStatus" class="sr-only" role="status" aria-live="polite">第 1 張橫幅，共 ${slides.length} 張</div>
+ <button type="button" class="ec-hero-arrow prev" data-ec-direction="-1" aria-label="上一張橫幅">‹</button><button type="button" class="ec-hero-arrow next" data-ec-direction="1" aria-label="下一張橫幅">›</button>
+ <div class="educat-slide-dots" role="group" aria-label="選擇橫幅">${slides.map((s,i)=>`<button type="button" class="educat-slide-dot ${i?'':'active'}" data-ec-go="${i}" aria-pressed="${i===0}" aria-label="顯示第 ${i+1} 張橫幅"><span aria-hidden="true"></span></button>`).join('')}</div>
+ </section>
+ </div>
+
+ <div class="section-title centered"><div><span class="section-overline">DISCOVER OUR SERVICES</span><h2>線上研習服務</h2><p>從課程選修、影片學習到線上測驗，一站完成教師研習旅程</p></div></div>
+ <div class="grid three feature-grid">${[['01','課程選修','瀏覽研習課程、確認課程內容與選修狀態。','courses'],['02','有效觀看時數','依影片觀看紀錄累計有效學習秒數，掌握學習進度。','mine'],['03','線上測驗與成果','完成線上測驗，查詢成績、學習數據與研習證明。','progress']].map(([n,title,desc,page])=>`<article class="card feature-card"><span class="feature-number">${n}</span><div class="feature-icon" aria-hidden="true">${n==='01'?'▤':n==='02'?'▶':'✓'}</div><h3>${title}</h3><p>${desc}</p><button class="text-link" data-page="${page}">瞭解更多 <span aria-hidden="true">→</span></button></article>`).join('')}</div>
+ <div class="section-title"><div><span class="section-overline">OUR COURSES</span><h2>精選研習課程</h2><p>從文化理解出發，探索適合你的研習主題</p></div><button class="btn outline" data-page="courses">所有課程 →</button></div>
+ <div class="grid course-highlight-grid">${picks.map(c=>courseCard(c)).join('')}</div>
+ <section class="registration-callout"><div><span class="section-overline">JOIN THE COMMUNITY</span><h2>開啟你的專業學習旅程</h2><p>加入研習平台，隨時查看學習進度、測驗成績與研習成果。</p><button class="btn warn" data-page="${state.user?'mine':'register'}">${state.user?'前往我的課程':'立即註冊'} →</button></div><div class="callout-stats" aria-hidden="true"><strong>學習 · 交流 · 成長</strong><span>INDIGENOUS EDUCATION</span></div></section>
+ <div class="section-title"><div><span class="section-overline">LATEST NEWS</span><h2>最新公告</h2><p>研習資訊與平台消息</p></div><button class="btn outline" data-page="news">全部公告 →</button></div><div class="news-grid">${state.announcements.slice(0,3).map(a=>`<article class="news-item"><div class="news-date">${new Date(a.publishedUtc).toLocaleDateString('zh-TW')}</div><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.body)}</p></article>`).join('')}</div>`;
+}
+// Announcement dates consistently use the site's Taiwan time zone.
+function announcementDay(value){
+ const date=new Date(value);if(Number.isNaN(date.getTime()))return '';
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ const part=type=>parts.find(p=>p.type===type).value;
+ return `${part('year')}-${part('month')}-${part('day')}`;
+}
+function filterAnnouncements(items,{start='',end='',keyword=''}={}){
+ const terms=keyword.normalize('NFKC').trim().toLocaleLowerCase('zh-TW').split(/\s+/).filter(Boolean);
+ return items.filter(a=>{
+  const day=announcementDay(a.publishedUtc);
+  const text=`${a.title||''} ${a.body||''}`.normalize('NFKC').toLocaleLowerCase('zh-TW');
+  return (!start||(day&&day>=start))&&(!end||(day&&day<=end))&&terms.every(term=>text.includes(term));
+ }).slice().sort((a,b)=>new Date(b.publishedUtc)-new Date(a.publishedUtc));
+}
+function announcementRows(items){return items.map(a=>{
+ const day=announcementDay(a.publishedUtc);
+ return `<article class="list-row"><span class="kicker">公告日期｜${day?`<time datetime="${day}">${day.replaceAll('-','/')}</time>`:'日期未提供'}</span><h3>${escapeHtml(a.title)}</h3><p class="news-body">${escapeHtml(a.body)}</p></article>`;
+}).join('')||'<p class="hint">沒有符合條件的公告，請調整日期或關鍵字，或按「清除條件」查看全部公告。</p>'}
+function newsPage(){const items=filterAnnouncements(state.announcements);return head('公告資訊','最新研習消息與系統公告')+`
+ <section class="panel news-search-panel" aria-labelledby="newsSearchHeading">
+ <h2 id="newsSearchHeading">搜尋公告</h2>
+ <p id="newsSearchHelp" class="muted">日期以臺灣時間為準，包含起日與迄日；可只填一端。關鍵字搜尋標題與內文，多個詞請以空格分隔。</p>
+ <form id="newsSearchForm" class="news-search" role="search" aria-label="公告搜尋" aria-describedby="newsSearchHelp">
+ <div class="field"><label for="newsStart">開始日期</label><input id="newsStart" name="start" type="date" aria-describedby="newsSearchHelp newsSearchError"></div>
+ <div class="field"><label for="newsEnd">結束日期</label><input id="newsEnd" name="end" type="date" aria-describedby="newsSearchHelp newsSearchError"></div>
+ <div class="field"><label for="newsKeyword">關鍵字</label><input id="newsKeyword" name="keyword" type="search" placeholder="搜尋公告標題或內文" aria-describedby="newsSearchHelp"></div>
+ <div class="news-search-actions"><button type="submit" class="btn primary" aria-controls="newsResults">搜尋公告</button><button type="reset" class="btn light" aria-controls="newsResults">清除條件</button></div>
+ </form><p id="newsSearchError" class="news-search-error" role="alert" aria-atomic="true"></p>
+ </section>
+ <section class="panel news-results" aria-labelledby="newsResultsHeading"><h2 id="newsResultsHeading">公告列表</h2>
+ <p id="newsResultCount" role="status" aria-live="polite" aria-atomic="true">顯示全部 ${items.length} 則公告。</p><div id="newsResults">${announcementRows(items)}</div></section>`}
+function updateNewsResults(filters,reset=false){
+ const items=filterAnnouncements(state.announcements,filters);
+ $('#newsResults').innerHTML=announcementRows(items);
+ $('#newsResultCount').textContent=reset?`已清除條件，顯示全部 ${items.length} 則公告。`:`找到 ${items.length} 則公告（共 ${state.announcements.length} 則）。`;
+}
+document.addEventListener('submit',event=>{
+ if(event.target.id!=='newsSearchForm')return;
+ event.preventDefault();
+ const start=$('#newsStart'),end=$('#newsEnd'),error=$('#newsSearchError');
+ if(start.value&&end.value&&start.value>end.value){
+  error.textContent='結束日期不可早於開始日期，請調整日期後重新搜尋。';
+  end.setAttribute('aria-invalid','true');end.focus();return;
+ }
+ error.textContent='';end.removeAttribute('aria-invalid');
+ updateNewsResults({start:start.value,end:end.value,keyword:$('#newsKeyword').value});
+});
+document.addEventListener('input',event=>{
+ if(!['newsStart','newsEnd'].includes(event.target.id))return;
+ $('#newsEnd').removeAttribute('aria-invalid');$('#newsSearchError').textContent='';
+});
+document.addEventListener('reset',event=>{
+ if(event.target.id!=='newsSearchForm')return;
+ $('#newsSearchError').textContent='';$('#newsEnd').removeAttribute('aria-invalid');
+ updateNewsResults({},true);
+});
+function courseCard(c,owned=false){let e=state.my.find(x=>x.id===c.id);let idx=Math.max(0,state.courses.findIndex(x=>x.id===c.id))%4;return `<article class="card course-card"><div class="course-image theme-${idx}" aria-hidden="true"><span class="course-image-kicker">ONLINE COURSE</span><strong>${escapeHtml(c.category)}</strong><span class="course-image-icon">${['✦','◇','❖','◎'][idx]}</span></div><div class="course-body"><span class="course-label">${escapeHtml(c.category)}</span><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.description)}</p><div class="small muted course-meta">${c.hasVideo?'可播放教材':'教材準備中'} · 研習目標 ${fmtTime(c.requiredSeconds)}</div>${e?`<div class="mini-progress"><div style="width:${Math.min(100,e.watchedSeconds/c.requiredSeconds*100)}%"></div></div><div class="small muted">累計 ${fmtTime(e.watchedSeconds)}${e.completed?' · 已完成':''}</div>`:''}<div class="bottom"><button class="btn primary" data-action="${e?'open-course':'enroll'}" data-id="${c.id}">${e?'進入課程':'選修課程'} →</button></div></div></article>`}
+// 服務建議書第 28～29 頁：選課行事曆與個人研習行事曆。日期來自 /api/course-schedules。
+const isoDay = (y,m,d) => `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const labelMonth = ym => {const [y,m]=ym.split('-');return `${y} 年 ${Number(m)} 月`};
+function moveMonth(ym,offset){const [y,m]=ym.split('-').map(Number);const t=new Date(y,m-1+offset,1);return isoDay(t.getFullYear(),t.getMonth()+1,1).slice(0,7)}
+function scheduleOf(id){return state.schedules.find(s=>s.courseId===id)||(state.demoPreview?state.demoSchedules.find(s=>s.courseId===id):null)}
+function dateText(str){if(!str)return '日期待公告';const [y,m,d]=str.split('-');return `${y}/${m}/${d}`}
+function scheduleRelevant(schedule,day){return !!schedule && schedule.openDate<=day && day<=schedule.closeDate}
+function courseStatus(c,mode,day){if(mode==='mine')return c.completed?'已完成':c.watchedSeconds>0?'修習中':'待修習';let sch=scheduleOf(c.id);if(state.my.some(x=>x.id===c.id))return '已選修';if(!sch)return '日期待公告';return day<sch.openDate?'尚未開放':day>sch.closeDate?'已截止':'可選修'}
+function scheduleDays(ym,mode,courses,filter){const days={};for(const c of courses){const sch=scheduleOf(c.id);if(!sch)continue;const start=new Date(`${sch.openDate}T12:00:00`),end=new Date(`${sch.closeDate}T12:00:00`);if(!(start<=end))continue;const pointer=new Date(start);let guard=0;while(pointer<=end && guard++<450){const day=isoDay(pointer.getFullYear(),pointer.getMonth()+1,pointer.getDate());if(day.startsWith(ym)){const old=days[day]||{count:0,opens:0,ends:0,active:0};old.count++;old.active++;if(day===sch.openDate)old.opens++;if(day===sch.closeDate)old.ends++;days[day]=old}pointer.setDate(pointer.getDate()+1)}}return days}
+function matchesCourse(c,mode,f,ignoreDate=false){const sch=scheduleOf(c.id),query=f.keyword.trim().toLowerCase(),now=isoDay(new Date().getFullYear(),new Date().getMonth()+1,new Date().getDate());if(query&&!`${c.name} ${c.category} ${c.description}`.toLowerCase().includes(query))return false;if(f.category!=='全部'&&c.category!==f.category)return false;const status=courseStatus(c,mode,now);if(f.status!=='全部'){
+ if(mode==='mine'&&status!==f.status)return false;
+ if(mode==='courses'){
+  if(f.status==='已選修'&&!state.my.some(x=>x.id===c.id))return false;
+  if(f.status==='可選修'&&(status!=='可選修'))return false;
+  if(f.status==='即將截止'&&(!sch||sch.closeDate<now||((new Date(`${sch.closeDate}T12:00:00`)-new Date(`${now}T12:00:00`))/86400000)>7))return false;
+ }
+}
+if(!ignoreDate&&f.day&&(!sch||!scheduleRelevant(sch,f.day)))return false;
+if(!ignoreDate&&!f.day&&sch&&!((sch.openDate.slice(0,7)<=f.month)&&(sch.closeDate.slice(0,7)>=f.month)))return false;
+if(!ignoreDate&&!f.day&&!sch)return false;
+return true}
+function calendarPage(mode){const mine=mode==='mine';const f=state.calendar[mode];const all=mine?state.my:state.courses;const filteredByConditions=all.filter(c=>matchesCourse(c,mode,{...f,day:''},true));const shown=all.filter(c=>matchesCourse(c,mode,f));const categories=['全部',...new Set(all.map(c=>c.category))];const options=(mine?['全部','待修習','修習中','已完成']:['全部','可選修','已選修','即將截止']);const [year,month]=f.month.split('-').map(Number);const offset=new Date(year,month-1,1).getDay();const daysInMonth=new Date(year,month,0).getDate();const eventDays=scheduleDays(f.month,mode,filteredByConditions,f);const today=isoDay(new Date().getFullYear(),new Date().getMonth()+1,new Date().getDate());const selected=f.day;const title=mine?'我的課程':'選課專區';let header=head(title,mine?'個人研習行事曆與修課狀態，可依日期查看已選修課程':'行事曆＋課程清單：依開放日期、課程類別與關鍵字選修課程');
+let cells='';const dayEvents=demoEventsFor(f.month);
+for(let x=0;x<Math.ceil((offset+daysInMonth)/7)*7;x++){
+ const d=x-offset+1;
+ if(d<1||d>daysInMonth){cells+='<div class="cal-cell cal-spacer" aria-hidden="true"></div>';continue}
+ const day=isoDay(year,month,d),e=eventDays[day];
+ const demoForDay=mine?[]:dayEvents.filter(item=>item.day===d&&matchesCourse(item.course,'courses',{...f,day:''},true));
+ const badge=e?.ends?'截止':e?.opens?'開課':e?'可選':'';
+ const cls=e?.ends?'end':e?.opens?'open':'active';
+ cells+=`<div class="cal-cell cal-day ${e?'has-event':''} ${selected===day?'selected':''} ${today===day?'today':''} ${demoForDay.length?'demo-event-day':''}"><button type="button" class="cal-date-button" data-cal-day="${day}" data-cal-mode="${mode}" aria-pressed="${selected===day}" aria-label="${dateText(day)}，${demoForDay.length?`${demoForDay.length} 門課程`:(e?`${e.count} 門課程，${badge}`:'無排程')}"><span class="cal-number">${d}</span>${mine&&e?`<span class="cal-tag ${cls}">${badge}</span>`:''}</button>${demoForDay.map(item=>`<button type="button" class="cal-event-name" data-demo-detail="${item.course.id}" title="查看${escapeHtml(item.course.name)}的課程介紹">${escapeHtml(item.course.name)}</button>`).join('')}</div>`
+}
+const rows=shown.map(c=>{const sch=scheduleOf(c.id);const own=state.my.find(x=>x.id===c.id);const status=courseStatus(c,mode,today);const ended=sch&&today>sch.closeDate;const wait=sch&&today<sch.openDate;return `<article class="cal-course" aria-label="課程：${escapeHtml(c.name)}"><div class="cal-course-info"><div class="cal-course-title"><span class="pill">${escapeHtml(c.category)}</span><h3>${escapeHtml(c.name)}</h3><span class="pill ${status==='已完成'?'':'gold'}">${status}</span></div><p>${escapeHtml(c.description)}</p><p class="small muted">${sch?`開放期間：${dateText(sch.openDate)} ～ ${dateText(sch.closeDate)}`:'選課期間：尚未設定'}　｜　研習目標：${fmtTime(c.requiredSeconds)}</p>${own?`<div class="mini-progress"><div style="width:${Math.min(100,100*own.watchedSeconds/Math.max(1,c.requiredSeconds))}%"></div></div><p class="small muted">有效觀看：${fmtTime(own.watchedSeconds)}／${fmtTime(c.requiredSeconds)}</p>`:''}</div><div class="cal-course-actions"><button type="button" class="btn outline" data-demo-detail="${c.id}">課程介紹／試播</button>${own?`<button class="btn primary" data-action="open-course" data-id="${c.id}">進入課程</button>`:`<button class="btn primary" data-demo-add="${c.id}" ${demoCart.includes(c.id)?'disabled':''}>${demoCart.includes(c.id)?'已加入清單':'加入選課清單'}</button>`}</div></article>`}).join('')||`<div class="empty panel"><strong>此篩選條件沒有課程</strong><p>${f.day?'請改選其他日期或清除日期篩選。':'請切換月份或調整查詢條件。'}</p><button class="btn outline" data-cal-clear="${mode}">清除日期篩選</button></div>`;
+return `${header}<section class="cal-layout" aria-label="${title}行事曆"><div class="cal-panel panel"><div class="cal-heading"><div><span class="kicker">${mine?'MY LEARNING CALENDAR':'COURSE CALENDAR'}</span><h2>${labelMonth(f.month)} ${mine?'個人研習':'選課'}行事曆</h2></div><div class="cal-arrows"><button aria-label="上個月" class="cal-arrow" data-cal-shift="-1" data-cal-mode="${mode}">‹</button><button aria-label="下個月" class="cal-arrow" data-cal-shift="1" data-cal-mode="${mode}">›</button></div></div><p class="cal-support">${mine?'顯示我已選修課程的開放期間':'點選日期，查看該日可選修的課程'}</p><div class="cal-weekdays">${['日','一','二','三','四','五','六'].map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div><div class="cal-legend"><span><i class="legend-open"></i>開課</span><span><i class="legend-active"></i>選修期間</span><span><i class="legend-end"></i>截止</span></div><p class="cal-disclaimer">${mine?'狀態依個人觀看與測驗紀錄顯示。':'實際選課日期請以課程公告為準。'}</p></div><div class="cal-sidebar"><div class="panel cal-filter"><h2>篩選課程</h2><label class="field">課程類別<select data-cal-filter="category" data-cal-mode="${mode}">${categories.map(x=>`<option ${f.category===x?'selected':''} value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('')}</select></label><label class="field">關鍵字<input data-cal-keyword="${mode}" type="search" value="${escapeHtml(f.keyword)}" placeholder="輸入課程名稱或主題"></label><label class="field">${mine?'修課狀態':'選修狀態'}<select data-cal-filter="status" data-cal-mode="${mode}">${options.map(x=>`<option ${f.status===x?'selected':''} value="${x}">${x}</option>`).join('')}</select></label><div class="actions"><button class="btn primary" data-cal-search="${mode}">搜尋課程</button><button class="btn light" data-cal-reset="${mode}">重設</button></div></div><div class="cal-tip">${mine?(state.demoPreview?'目前顯示個人修課行事曆與學習進度。':'查看自己的修課行事曆與有效學習進度。'):'無障礙友善：可透過 Tab 鍵操作日期，也能直接使用下方的課程清單選修。'}</div></div></section><section class="cal-results" aria-label="${mine?'我的修課清單':'可選修課程清單'}"><div class="cal-list-title"><div><span class="kicker">${mine?'MY COURSES':'COURSE LIST'}</span><h2>${mine?'我的修課清單':'課程清單'} <span class="cal-result-count">${shown.length} 門</span></h2><p>${f.day?'篩選日期：'+dateText(f.day):'顯示 '+labelMonth(f.month)+' 的排程'}${f.day?`　<button class="cal-clear-link" data-cal-clear="${mode}">清除日期 ×</button>`:''}</p></div></div><div class="cal-list">${rows}</div><div class="cal-note">請點選課程名稱，查看介紹與影片。</div></section>${mine?'':demoCartSection()}`}
+
+function coursesPage(){return calendarPage('courses')}
+function minePage(){return (state.demoPreview?demoMemberOverview():'')+calendarPage('mine')}
+function progressPage(){return head('學習數據與研習證明','每門課程獨立累計有效觀看秒數、成績及通過狀態')+`<div class="panel table-wrap"><table><thead><tr><th>課程名稱</th><th>有效觀看</th><th>測驗最高成績</th><th>完成狀態</th><th>研習證明</th></tr></thead><tbody>${state.my.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${fmtTime(c.watchedSeconds)} / ${fmtTime(c.requiredSeconds)}</td><td>${c.bestScore<0?'未測驗':c.bestScore+' 分'}</td><td><span class="pill ${c.completed?'':'gray'}">${c.completed?'已完成':'進行中'}</span></td><td>${c.completed?`<a href="/api/courses/${c.id}/certificate" target="_blank" rel="noopener">查看／列印證明</a>`:'尚未符合條件'}</td></tr>`).join('')||'<tr><td colspan="5">目前沒有修課資料</td></tr>'}</tbody></table></div><div class="hint notice" style="margin-top:15px">研習證明須符合課程時數及測驗條件後核發。</div>`}
+function loginPage(){return head('會員登入','請使用已完成電子郵件驗證的帳號登入')+`<div class="panel auth"><form id="loginForm" class="form-grid"><label class="field full">電子郵件<input name="email" type="email" autocomplete="username" required></label><label class="field full">密碼<input name="password" type="password" autocomplete="current-password" required></label><div class="actions full"><button class="btn primary" type="submit">登入研習平台</button><button type="button" class="btn light" data-page="forgot">忘記密碼？</button><button type="button" class="btn light" data-page="register">註冊帳號</button></div></form></div>`}
+function registerPage(){return head('會員註冊','建立教師研習帳號，完成 E-mail 驗證後即可登入')+`<div class="panel auth"><form id="registerForm" class="form-grid"><label class="field">姓名<input name="name" autocomplete="name" required maxlength="80"></label><label class="field">身分證字號<input name="citizenId" required maxlength="20" autocomplete="off"></label><label class="field">所屬縣市<input name="county" required maxlength="30" placeholder="例如：臺中市"></label><label class="field">服務單位<input name="organization" required maxlength="100" placeholder="例如：○○國民小學"></label><label class="field">教師類別<select name="teacherCategory" required><option value="">請選擇</option><option>國小教師</option><option>國中教師</option><option>高中教師</option><option>其他教育人員</option></select></label><label class="field">電子郵件<input name="email" type="email" required autocomplete="email"></label><label class="field full">密碼（至少 10 個字元）<input name="password" type="password" required minlength="10" autocomplete="new-password"></label><div class="actions full"><button class="btn primary" type="submit">送出註冊與驗證</button><button class="btn light" data-page="login" type="button">已有帳號，前往登入</button></div><div class="hint full">註冊資料僅限會員作業用途，請確認資料正確。</div></form></div>`}
+function forgotPage(){return head('忘記密碼','輸入註冊電子郵件，取得限時重設連結')+`<div class="panel auth"><form id="forgotForm"><label class="field">註冊電子郵件<input name="email" type="email" autocomplete="email" required></label><div class="actions"><button class="btn primary" type="submit">寄送密碼重設信</button><button type="button" class="btn light" data-page="login">返回登入</button></div></form></div>`}
+function resetPage(p){return head('設定新密碼','重設連結有效時間為 30 分鐘')+`<div class="panel auth"><form id="resetForm"><input name="token" type="hidden" value="${escapeHtml(p.token||'')}"><label class="field">新密碼（至少 10 個字元）<input name="password" type="password" minlength="10" autocomplete="new-password" required></label><div class="actions"><button class="btn primary" type="submit">更新密碼</button></div></form></div>`}
+function profilePage(){return head('個人資料','修改服務單位等個人資料，系統保留異動紀錄')+`<div class="panel"><div id="profileContent">讀取中...</div></div>`}
+async function loadProfile(){try{let [m,a]=await Promise.all([api('/me'),api('/me/audit')]);$('#profileContent').innerHTML=`<div class="info-row"><span>會員姓名</span><strong>${escapeHtml(m.name)}</strong></div><div class="info-row"><span>電子郵件</span>${escapeHtml(m.email)}</div><div class="info-row"><span>註冊日期</span>${new Date(m.registeredUtc).toLocaleDateString('zh-TW')}</div><form id="profileForm" class="form-grid" style="margin-top:20px"><label class="field">縣市<input name="county" required value="${escapeHtml(m.county)}"></label><label class="field">服務單位<input name="organization" required value="${escapeHtml(m.organization)}"></label><label class="field">教師類別<input name="teacherCategory" required value="${escapeHtml(m.teacherCategory)}"></label><div class="actions full"><button class="btn primary" type="submit">儲存個人資料</button></div></form><h3>資料異動紀錄</h3><div class="table-wrap"><table><thead><tr><th>異動時間</th><th>欄位</th><th>異動前</th><th>異動後</th></tr></thead><tbody>${a.map(x=>`<tr><td>${new Date(x.changedUtc).toLocaleString('zh-TW')}</td><td>${escapeHtml(x.field)}</td><td>${escapeHtml(x.before)}</td><td>${escapeHtml(x.after)}</td></tr>`).join('')||'<tr><td colspan="4">目前沒有異動紀錄</td></tr>'}</tbody></table></div>`}catch(e){toast(e.message)}}
+function faqPage(){return head('常見問答','查詢網站操作使用資訊')+`<div class="panel">${state.faqs.map(f=>`<details><summary>${escapeHtml(f.question)}</summary><p>${escapeHtml(f.answer)}</p></details>`).join('')}</div>`}
+function downloadPage(){return head('下載區','搜尋與下載研習教材及平台文件')+`
+<section class="panel download-library" aria-label="研習文件下載">
+ <form id="downloadsSearch" class="download-search" role="search">
+  <label>關鍵字搜尋<input id="downloadKeyword" type="search" placeholder="搜尋文件名稱或檔案名稱" autocomplete="off"></label>
+  <label>文件分類<select id="downloadCategory"><option value="">全部類別</option></select></label>
+  <div class="actions"><button class="btn primary" type="submit">搜尋文件</button><button class="btn light" type="button" id="downloadReset">清除條件</button></div>
+ </form>
+ <p id="downloadCount" class="muted" role="status" aria-live="polite">讀取可下載文件中…</p>
+ <div id="downloadList" class="download-result" aria-live="polite"></div>
+</section>`}
+let publicDownloads=[];
+async function loadDownloadLibrary(){
+ const list=$('#downloadList');if(!list)return;
+ try {
+  const response=await fetch('/api/downloads',{credentials:'same-origin'});
+  if(!response.ok)throw Error(`伺服器回傳 HTTP ${response.status}`);
+  const data=await response.json();publicDownloads=Array.isArray(data)?data:[];
+  const select=$('#downloadCategory');if(select)select.innerHTML='<option value="">全部類別</option>'+[...new Set(publicDownloads.map(d=>d.category))].sort().map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+  renderPublicDownloads();
+ }catch(err){list.innerHTML=`<div class="hint notice" role="alert">無法載入下載文件：${escapeHtml(err.message)}</div>`;$('#downloadCount').textContent='下載清單讀取失敗'}
+}
+function renderPublicDownloads(){
+ const list=$('#downloadList'),count=$('#downloadCount');if(!list||!count)return;
+ const keyword=($('#downloadKeyword')?.value||'').trim().toLowerCase(),category=$('#downloadCategory')?.value||'';
+ const results=publicDownloads.filter(d=>(!category||d.category===category)&&(!keyword||`${d.title} ${d.fileName} ${d.category}`.toLowerCase().includes(keyword)));
+ count.textContent=`符合條件的文件：${results.length} 份`;
+ list.innerHTML=results.length?results.map(d=>`<article class="download-card">
+  <div class="download-icon" aria-hidden="true">↓</div>
+  <div class="download-info"><h2>${escapeHtml(d.title)}</h2><p>${escapeHtml(d.category)} · ${escapeHtml(d.fileName)} · ${Math.ceil(d.sizeBytes/1024)} KB</p><small>${escapeHtml(d.audienceLabel)}</small></div>
+  <a class="btn primary" href="/api/downloads/${encodeURIComponent(d.id)}/file" aria-label="下載 ${escapeHtml(d.title)}">下載文件</a>
+ </article>`).join(''):'<p class="hint notice">目前沒有符合條件的文件。可調整搜尋條件，或由管理員於後台發布教材。</p>';
+}
+
+function contactPage(){return head('與我們聯絡','承辦單位與聯絡資訊')+`<div class="panel"><div class="info-row"><span>承辦單位</span>國立臺中教育大學</div><div class="info-row"><span>聯絡窗口</span>待機關確認</div><div class="info-row"><span>電子郵件</span>待機關確認</div><div class="info-row"><span>聯絡電話</span>待機關確認</div><p class="hint notice">最新聯絡方式請以校方公告為準。</p></div>`}
+function surveyPage(){
+ const participated=state.my.filter(c=>Number(c.watchedSeconds)>0);
+ const options=participated.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+ return head('滿意度問卷','請針對已參與過的課程提供回饋')+`<div class="panel auth">${participated.length?`<form id="surveyForm" class="form-grid"><label class="field full">已參與課程<select name="courseId" required>${options}</select></label><label class="field full">整體滿意度<select name="rating" required>${[5,4,3,2,1].map(n=>`<option value="${n}">${n} 分</option>`).join('')}</select></label><label class="field full">建議與回饋<textarea name="comment" maxlength="1000" placeholder="寫下你的建議（選填）"></textarea></label><div class="actions full"><button class="btn primary" type="submit">送出問卷</button></div></form>`:'<p>目前沒有已參與的研習課程。請先進入「我的課程」觀看教材，再回來填寫問卷。</p><button type="button" class="btn primary" data-page="mine">前往我的課程</button>'}</div>`;
+}
+function watchPage(p){let c=state.my.find(x=>x.id===Number(p.id));if(!c)return needLogin();return head('影片學習｜'+c.name,'觀看進度由伺服器核驗；快轉、重複區間不累加有效時數')+`<div class="video-layout"><div class="video-area"><video id="learningVideo" controls playsinline preload="metadata" aria-label="研習教材播放器"></video><div class="caption">教材播放中會定期回傳進度。暫停、快轉與切換頁面可能影響有效觀看秒數的累計。</div></div><aside class="panel"><span class="kicker">本課程學習進度</span><h2>${escapeHtml(c.name)}</h2><div class="stat"><span>已累計有效觀看</span><strong id="watchedCounter">${fmtTime(c.watchedSeconds)}</strong><div class="mini-progress"><div id="watchedBar" style="width:${Math.min(100,c.watchedSeconds/c.requiredSeconds*100)}%"></div></div><small>完成門檻 ${fmtTime(c.requiredSeconds)}</small></div><p class="hint notice" id="watchMsg">正在連線影片服務...</p><div class="actions"><button class="btn primary" data-action="go-exam" data-id="${c.id}">參與線上測驗</button><button class="btn light" data-page="progress">查看學習成果</button></div></aside></div>`}
+async function initWatch(id){try{let v=$('#learningVideo');let detail=await api(`/courses/${id}/video`),session=await api(`/courses/${id}/watch/start`,{method:'POST',body:{}});if(state.page!=='watch')return;v.src=detail.videoUrl;state.watchSession=session.session;state.activeCourse=Number(id);$('#watchMsg').textContent='已連接學習時數紀錄服務。按播放開始學習。';
+ const ping=async()=>{if(!state.watchSession||state.page!=='watch'||!v)return;try{let d=await api(`/courses/${id}/watch/ping`,{method:'POST',body:{session:state.watchSession,position:v.currentTime,playing:!v.paused&&!v.seeking&&!v.ended}});$('#watchedCounter').textContent=fmtTime(d.watchedSeconds);$('#watchedBar').style.width=Math.min(100,100*d.watchedSeconds/d.requiredSeconds)+'%';let row=state.my.find(x=>x.id===Number(id));if(row)row.watchedSeconds=d.watchedSeconds}catch(e){$('#watchMsg').textContent=e.message}};
+ v.addEventListener('play',ping);v.addEventListener('pause',ping);v.addEventListener('ended',async()=>{await ping();toast('影片已播放完畢，可查看學習數據或參與測驗。')});state.watchTimer=setInterval(ping,1100);
+ }catch(e){$('#watchMsg').textContent=e.message}}
+function examPage(p){let c=state.my.find(x=>x.id===Number(p.id));return c?head('線上測驗｜'+c.name,'送出後立即評分，可依課程規則重新測驗')+'<div class="panel"><div id="examContent">題目讀取中...</div></div>':needLogin()}
+async function initExam(id){try{const q=await api(`/courses/${id}/questions`);let holder=$('#examContent');if(state.page!=='exam')return;holder.innerHTML=q.length?`<form id="examForm" data-id="${id}">${q.map((item,idx)=>`<fieldset class="question"><legend>第 ${idx+1} 題｜${escapeHtml(item.prompt)}</legend>${item.options.map((option,i)=>`<label><input type="radio" name="q_${item.id}" value="${i}" required> ${escapeHtml(option)}</label>`).join('')}</fieldset>`).join('')}<div class="actions"><button class="btn primary" type="submit">交卷並立即評分</button></div></form><div id="examResult"></div>`:`<div class="hint notice">目前沒有題庫，請由後台新增。</div>`}catch(e){$('#examContent').textContent=e.message}}
+async function enroll(id){if(!state.user){if(state.demoPreview){if(!demoCart.includes(id)){demoCart.push(id);saveDemoCart()}toast('已加入選課清單');nav('courses');return}nav('login');return}try{const d=await api(`/courses/${id}/enroll`,{method:'POST',body:{}});await reloadMy();toast(d.message);nav('mine')}catch(e){toast(e.message)}}
+async function openCourse(id){let c=state.my.find(x=>x.id===Number(id));if(!c)return;if(state.demoPreview){nav('watch',{id});return}if(c.hasVideo)nav('watch',{id});else toast('此課程尚未上傳影片教材。請先使用「原住民族教育入門」體驗完整功能。')}
+function values(form){return Object.fromEntries(new FormData(form).entries())}
+async function submitForm(form){try{let k=form.id,v=values(form),res;if(state.demoPreview&&demoFormSubmit(k,v,form))return;
+ if(k==='loginForm'){res=await api('/login',{method:'POST',body:v});state.user=res;state.csrf=(await api('/session')).csrf;await reloadMy();updateHeader();toast('歡迎登入，'+res.name);nav('mine')}
+ else if(k==='registerForm'){res=await api('/register',{method:'POST',body:v});toast(res.message);$('#app').innerHTML=head('註冊完成')+`<div class="panel"><h2>${escapeHtml(res.message)}</h2><p>若啟動正式 SMTP，請至收件匣查收。開發模式可使用下方測試驗證連結。</p>${res.devLink?`<a href="${escapeHtml(res.devLink)}" class="btn primary">開發模式：完成電子郵件驗證</a>`:''}</div>`}
+ else if(k==='forgotForm'){res=await api('/password/forgot',{method:'POST',body:v});toast(res.message);$('#app').insertAdjacentHTML('beforeend',res.devLink?`<p class="hint"><a href="${escapeHtml(res.devLink)}">開發模式重設連結</a></p>`:'')}
+ else if(k==='resetForm'){res=await api('/password/reset',{method:'POST',body:v});toast(res.message);nav('login')}
+ else if(k==='profileForm'){res=await api('/me',{method:'POST',body:v});toast(res.message);loadProfile()}
+ else if(k==='surveyForm'){res=await api(`/courses/${Number(v.courseId)}/survey`,{method:'POST',body:{rating:Number(v.rating),comment:v.comment}});toast(res.message)}
+ else if(k==='examForm'){let answers={};new FormData(form).forEach((answer,key)=>{if(key.startsWith('q_'))answers[Number(key.slice(2))]=Number(answer)});res=await api(`/courses/${Number(form.dataset.id)}/exam`,{method:'POST',body:{answers}});await reloadMy();$('#examResult').innerHTML=`<div class="stat" style="margin-top:20px"><strong>${res.score} 分</strong><p>本次測驗${res.passed?'通過':'尚未通過'}，最高分 ${res.bestScore} 分。${res.completed?'已達成課程完成條件。':'若觀看時數尚未達標，請繼續研習。'}</p><button class="btn outline" data-action="go-exam" data-id="${form.dataset.id}">再測一次</button> <button class="btn primary" data-page="progress">查看學習成果</button></div>`;form.classList.add('hidden')}
+ }catch(e){toast(e.message)}}
+
+// Education Center 風格橫幅：僅控制顯示；保留既有前台 API 與選課邏輯。
+let ecSlideIndex=0;
+function ecSetSlide(i){
+ const slides=$$('[data-ec-slide]');if(!slides.length)return;
+ ecSlideIndex=(i+slides.length)%slides.length;
+ slides.forEach((slide,idx)=>{slide.hidden=idx!==ecSlideIndex;slide.setAttribute('aria-hidden',idx===ecSlideIndex?'false':'true')});
+ $$('[data-ec-go]').forEach((btn,idx)=>{btn.classList.toggle('active',idx===ecSlideIndex);btn.setAttribute('aria-pressed',idx===ecSlideIndex?'true':'false')});
+}
+document.addEventListener('click',ev=>{
+ const target=ev.target.closest('[data-ec-go],[data-ec-direction]');if(!target)return;
+ ev.preventDefault();
+ if(target.hasAttribute('data-ec-go'))ecSetSlide(Number(target.dataset.ecGo));
+ else ecSetSlide(ecSlideIndex+Number(target.dataset.ecDirection));
+ const live=document.getElementById('ecSlideStatus');if(live)live.textContent=`第 ${ecSlideIndex+1} 張橫幅，共 3 張`;
+});
+
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-demo-detail],[data-demo-add],[data-demo-remove],[data-demo-close]');if(!t)return;ev.preventDefault();if(t.hasAttribute('data-demo-detail')){openDemoDetail(t.dataset.demoDetail)}else if(t.hasAttribute('data-demo-close')){closeDemoDetail()}else if(t.hasAttribute('data-demo-add')){const id=Number(t.dataset.demoAdd);if(!demoPreviewCourse(id))return;if(!demoCart.includes(id)){demoCart.push(id);saveDemoCart()}closeDemoDetail();refreshDemoCart();toast('已加入選課清單')}else if(t.hasAttribute('data-demo-remove')){const id=Number(t.dataset.demoRemove);demoCart=demoCart.filter(x=>x!==id);saveDemoCart();refreshDemoCart();toast('已從選課清單移除')}});
+document.addEventListener('click',ev=>{if(ev.target.id==='demoCourseDialog')closeDemoDetail()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeDemoDetail();const modal=document.getElementById('demoCourseDialog');if(!modal||ev.key!=='Tab')return;const buttons=[...modal.querySelectorAll('button,video[controls]')].filter(el=>!el.disabled);if(!buttons.length)return;const first=buttons[0],last=buttons[buttons.length-1];if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}});
+document.addEventListener('click',async ev=>{let b=ev.target.closest('[data-page],[data-action]');if(!b)return;if(b.closest('a'))return;if(b.dataset.page){ev.preventDefault();nav(b.dataset.page)}else{ev.preventDefault();let id=Number(b.dataset.id);switch(b.dataset.action){case'enroll':await enroll(id);break;case'open-course':openCourse(id);break;case'go-exam':nav('exam',{id});break}}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-cal-day],[data-cal-shift],[data-cal-clear],[data-cal-reset],[data-cal-search]');if(!t)return;ev.preventDefault();const mode=t.dataset.calMode||t.dataset.calClear||t.dataset.calReset||t.dataset.calSearch||'courses';const f=state.calendar[mode];if(t.dataset.calDay){f.day=f.day===t.dataset.calDay?'':t.dataset.calDay}else if(t.dataset.calShift){f.month=moveMonth(f.month,Number(t.dataset.calShift));f.day=''}else if(t.hasAttribute('data-cal-clear')){f.day=''}else if(t.hasAttribute('data-cal-reset')){Object.assign(f,{day:'',keyword:'',category:'全部',status:'全部'})}else if(t.hasAttribute('data-cal-search')){f.keyword=$(`[data-cal-keyword="${mode}"]`)?.value||''}render(mode)});
+document.addEventListener('change',ev=>{const t=ev.target.closest('[data-cal-filter]');if(!t)return;state.calendar[t.dataset.calMode][t.dataset.calFilter]=t.value;state.calendar[t.dataset.calMode].keyword=$(`[data-cal-keyword="${t.dataset.calMode}"]`)?.value||'';render(t.dataset.calMode)});
+document.addEventListener('keydown',ev=>{const t=ev.target.closest('[data-cal-keyword]');if(t&&ev.key==='Enter'){ev.preventDefault();const mode=t.dataset.calKeyword;state.calendar[mode].keyword=t.value;render(mode)}});
+document.addEventListener('submit',ev=>{ev.preventDefault();submitForm(ev.target)});
+$('#logoutNav').addEventListener('click',async()=>{try{if(state.user)await api('/logout',{method:'POST',body:{}});sessionStorage.setItem('ntcu-guest-mode','1');state.user=null;state.demoPreview=false;state.my=[];state.csrf=(await api('/session')).csrf;updateHeader();toast('已登出');nav('login')}catch(e){toast(e.message)}});
+// ============================================================================
+// 評選展示模式：未登入時顯示示範會員資料，絕不偽造伺服器認證身分。
+// 禁止將示範成績、問卷、影片計時寫入正式 API。
+// ============================================================================
+const demoViews={profile:demoProfilePage,survey:demoSurveyPage,watch:demoWatchPage,exam:demoExamPage,progress:demoProgressPage};
+function demoFlag(){return ''}
+function demoStore(key,def){try{return JSON.parse(localStorage.getItem('ntcu-preview-'+key))||def}catch{return def}}
+function demoMemberOverview(){const d=state.my;const complete=d.filter(c=>c.completed).length;return `<section class="demo-member-overview panel" aria-label="我的研習總覽"><div><span class="kicker">MY LEARNING DASHBOARD</span><h2>歡迎回來，教師</h2><p>查看已選課程、學習進度與研習成果。</p></div><div class="demo-member-kpis"><div><strong>${d.length}</strong><span>已選修課程</span></div><div><strong>${d.filter(c=>c.watchedSeconds>0&&!c.completed).length}</strong><span>修習中</span></div><div><strong>${complete}</strong><span>已完成</span></div></div><div class="demo-member-actions"><button class="btn primary" data-page="progress">查看研習成果</button><button class="btn outline" data-page="courses">探索其他課程</button></div></section>`}
+function demoProgressPage(){return head('學習數據與研習證明','已修課程、觀看進度、測驗結果及研習證明')+`<div class="panel">${demoFlag()}<div class="table-wrap"><table><thead><tr><th>課程名稱</th><th scope="col">有效觀看</th><th>最高分</th><th>完成狀態</th><th>操作</th></tr></thead><tbody>${state.my.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${fmtTime(c.watchedSeconds)} / ${fmtTime(c.requiredSeconds)}</td><td>${c.bestScore<0?'尚未測驗':c.bestScore+' 分'}</td><td>${c.completed?'已完成':'修習中／待修習'}</td><td>${c.completed?`<button type="button" class="btn light" data-demo-cert="${c.id}">預覽研習證明</button>`:`<button type="button" class="btn light" data-action="open-course" data-id="${c.id}">繼續學習</button>`}</td></tr>`).join('')}</tbody></table></div></div>`}
+function demoProfilePage(){const m=demoStore('profile',{name:'教師',county:'臺中市',organization:'國民小學',teacherCategory:'國小教師'});if(m.name==='示範教師')m.name='教師';return head('個人資料','會員資料設定')+`<div class="panel auth">${demoFlag()}<form id="demoProfileForm" class="form-grid"><label class="field full">姓名<input name="name" value="${escapeHtml(m.name)}" required></label><label class="field">縣市<input name="county" value="${escapeHtml(m.county)}" required></label><label class="field">服務單位<input name="organization" value="${escapeHtml(m.organization)}" required></label><label class="field">教師類別<input name="teacherCategory" value="${escapeHtml(m.teacherCategory)}" required></label><div class="actions full"><button class="btn primary" type="submit">儲存資料</button></div></form><p class="hint">儲存後即可查看更新的個人資料。</p></div>`}
+function demoSurveyPage(){
+ const participated=state.my.filter(c=>Number(c.watchedSeconds)>0);
+ const records=demoStore('survey',[]);
+ const options=participated.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+ return head('滿意度問卷','請針對已參與過的課程填寫回饋')+`<div class="panel auth">${participated.length?`<form id="demoSurveyForm" class="form-grid"><label class="field full">已參與課程<select name="courseId" required>${options}</select></label><label class="field full">整體滿意度<select name="rating" required>${[5,4,3,2,1].map(n=>`<option value="${n}">${n} 分</option>`).join('')}</select></label><label class="field full">建議與回饋<textarea name="comment" maxlength="300" placeholder="寫下對課程的建議（選填）"></textarea></label><div class="actions full"><button type="submit" class="btn primary">送出問卷</button></div></form>`:'<p>目前沒有已參與的課程。請先到「我的課程」開始學習。</p><button type="button" class="btn primary" data-page="mine">前往我的課程</button>'}<p class="sr-only" role="status" aria-live="polite">已填寫 ${records.length} 筆問卷</p></div>`;
+}
+function demoWatchPage(p){const c=state.my.find(x=>x.id===Number(p.id));if(!c)return head('影片學習')+'<div class="panel">找不到研習課程。<button class="btn outline" data-page="mine">回我的課程</button></div>';return head('影片學習｜'+c.name,'依課程進度觀看影片與完成研習')+`<div class="video-layout"><div class="video-area"><video id="demoLearningVideo" controls playsinline preload="metadata" src="/videos/demo.mp4" aria-label="研習影片"></video><div class="caption">請依課程安排觀看影片，完成後可參加線上測驗。</div></div><aside class="panel">${demoFlag()}<h2>${escapeHtml(c.name)}</h2><p>${escapeHtml(c.description)}</p><div class="stat"><span>累積觀看時間</span><strong>${fmtTime(c.watchedSeconds)}</strong><div class="mini-progress"><div style="width:${Math.min(100,c.watchedSeconds/Math.max(1,c.requiredSeconds)*100)}%"></div></div><small>研習門檻 ${fmtTime(c.requiredSeconds)}</small></div><p class="hint notice">有效觀看時數須依課程規定由系統驗證。</p><div class="actions"><button class="btn primary" data-action="go-exam" data-id="${c.id}">進入線上測驗</button><button class="btn light" data-page="mine">返回我的課程</button></div></aside></div>`}
+function initDemoWatch(id){};
+function demoExamPage(p){const c=state.my.find(x=>x.id===Number(p.id));if(!c)return head('線上測驗')+needLogin();return head('線上測驗｜'+c.name,'作答後即時查看測驗結果')+`<div class="panel">${demoFlag()}<p class="muted">請依題意作答，完成後可立即查看成績。</p><form id="demoExamForm" data-id="${c.id}"><div class="demo-exam-q"><strong>1. 課程研習的重要目的是什麼？</strong><label><input type="radio" name="q1" value="a" required> 理解不同文化並尊重差異</label><label><input type="radio" name="q1" value="b"> 只記住考試答案</label></div><div class="demo-exam-q"><strong>2. 觀看教學影片時，適當的學習方式是？</strong><label><input type="radio" name="q2" value="a" required> 隨意跳過全部內容</label><label><input type="radio" name="q2" value="b"> 按課程安排循序學習</label></div><div class="demo-exam-q"><strong>3. 教師如何應用多元文化教育？</strong><label><input type="radio" name="q3" value="a" required> 尊重學生背景並融入教學</label><label><input type="radio" name="q3" value="b"> 忽略個別文化差異</label></div><div class="actions"><button type="submit" class="btn primary">交卷並顯示成績</button><button type="button" class="btn light" data-page="mine">返回我的課程</button></div></form><div id="demoExamResult" role="status" aria-live="polite"></div></div>`}
+function demoFormSubmit(k,v,form){if(k==='demoProfileForm'){localStorage.setItem('ntcu-preview-profile',JSON.stringify(v));updateHeader();toast('資料已儲存');return true}if(k==='demoSurveyForm'){const r=demoStore('survey',[]);r.push({courseId:v.courseId,rating:v.rating,comment:v.comment?.slice(0,300)||''});localStorage.setItem('ntcu-preview-survey',JSON.stringify(r));toast('問卷已送出');render('survey');return true}if(k==='demoExamForm'){let score=0;for(const [k0,a] of [['q1','a'],['q2','b'],['q3','a']])if(v[k0]===a)score++;const n=Math.round(score/3*100);document.querySelector('#demoExamResult').innerHTML=`<div class="stat"><strong>本次答題成績：${n} 分</strong><p>${n>=60?'已達及格門檻':'可重新作答'}。</p><button type="button" class="btn outline" data-page="mine">回我的課程</button></div>`;return true}return false}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-demo-cert]');if(!b)return;ev.preventDefault();const c=state.my.find(x=>x.id===Number(b.dataset.demoCert));if(!c)return;const content=`<div class="demo-modal-backdrop" id="demoCourseDialog"><section class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoCourseHeading" tabindex="-1"><button type="button" class="demo-modal-close" data-demo-close aria-label="關閉證明預覽">×</button><h2 id="demoCourseHeading">研習證明預覽</h2>${demoFlag()}<p>教師已完成「${escapeHtml(c.name)}」研習課程。</p><p>研習時數：${fmtTime(c.requiredSeconds)}　　測驗成績：${c.bestScore} 分</p><p class="hint notice">研習證明以完成核發程序的正式文件為準。</p><button class="btn light" data-demo-close>關閉</button></section></div>`;document.body.insertAdjacentHTML('beforeend',content);document.querySelector('.demo-modal')?.focus()});
+
+(async function init(){try{await loadAll();let qs=new URLSearchParams(location.search);if(qs.get('verify')){try{let d=await api('/verify',{method:'POST',body:{token:qs.get('verify')}});history.replaceState(null,'','/');toast(d.message);nav('login')}catch(e){toast(e.message);nav('login')}}else if(qs.get('reset')){nav('reset',{token:qs.get('reset')})}else if(qs.get('help')&&['home','courses','mine','progress','faq','news','downloads','profile','survey','login','register','forgot','contact','assistant'].includes(qs.get('help'))){nav(qs.get('help'))}else nav('home')}catch(e){$('#app').innerHTML=`<div class="panel"><h1>網站暫時無法連線</h1><p>${escapeHtml(e.message)}</p><button class="btn primary" onclick="location.reload()">重新整理</button></div>`}})();
+
+// 行動裝置導覽列：ARIA 狀態與 Esc 收合，不改變現有選單路由。
+const mobileMenuBtn=document.getElementById('mobileMenuToggle');
+function setMobileNav(open){if(!mobileMenuBtn)return;const nav=document.getElementById('nav');mobileMenuBtn.setAttribute('aria-expanded',open?'true':'false');mobileMenuBtn.textContent=open?'關閉選單':'開啟選單';nav?.classList.toggle('mobile-open',open)}
+mobileMenuBtn?.addEventListener('click',()=>setMobileNav(mobileMenuBtn.getAttribute('aria-expanded')!=='true'));
+document.getElementById('nav')?.addEventListener('click',e=>{if(e.target.closest('[data-page]'))setMobileNav(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMobileNav(false)});
+window.addEventListener('resize',()=>{if(window.innerWidth>760)setMobileNav(false)});
+
+// 文件清單搜尋，不需整頁重新整理；後端仍獨立驗證下載資格。
+document.addEventListener('submit',e=>{if(e.target.id==='downloadsSearch'){e.preventDefault();renderPublicDownloads()}});
+document.addEventListener('input',e=>{if(e.target.id==='downloadKeyword')renderPublicDownloads()});
+document.addEventListener('change',e=>{if(e.target.id==='downloadCategory')renderPublicDownloads()});
+document.addEventListener('click',e=>{if(e.target.id==='downloadReset'){$('#downloadKeyword').value='';$('#downloadCategory').value='';renderPublicDownloads()}});
+

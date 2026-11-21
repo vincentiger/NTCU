@@ -1,0 +1,58 @@
+原住民族教育師資研習平台｜管理後台（ASP.NET Core 8）
+==================================================
+
+【新增檔案】
+AdminEndpoints.cs：後台 API、管理身分查核、課程/排程/公告/FAQ/題庫儲存、報表。
+wwwroot/admin/index.html：獨立後台入口。
+wwwroot/admin/admin.css：暖色系響應式管理介面。
+wwwroot/admin/admin.js：操作、資料查詢及表單儲存。
+
+【修改檔案】
+Program.cs：增加 app.MapAdminEndpoints(); 以啟用管理 API。
+
+【安裝：直接覆蓋更新包】
+1. 關閉正在執行的 dotnet run（Ctrl+C）。
+2. 備份 C:\NTCUTrainingWeb\Program.cs 與 App_Data 全資料夾。
+3. 解壓縮更新包到 C:\NTCUTrainingWeb，保留目錄結構並覆蓋同名檔案。
+4. 先準備一個已完成前台 Email 驗證的會員帳號，將它設為後台管理員。
+   在「啟動網站的同一個 PowerShell 視窗」執行：
+
+   $env:NTCU_ADMIN_EMAIL = 'your-admin@example.com'
+   dotnet build 'C:\NTCUTrainingWeb\NTCUTrainingWeb.csproj'
+   dotnet run --project 'C:\NTCUTrainingWeb\NTCUTrainingWeb.csproj' --launch-profile NTCUTrainingWeb
+
+5. 開啟 http://localhost:5080/ ，先以相同帳號登入前台。
+6. 開啟 http://localhost:5080/admin/ 使用後台。
+
+【目前支援】
+* 管理總覽：課程、學員、選修、有效觀看秒數、測驗及完課統計。
+* 課程與教材：新增/編輯基本資料、觀看門檻、發布狀態及影片網址欄位。
+* 課程行事曆：維護 App_Data/course-schedules.json，與前台行事曆連動。
+* 學員與權限：只讀學員名冊，隱藏身分證字號。
+* 題庫與測驗：新增/編輯單選題，檢視近期歷次成績。
+* 學習歷程：檢視有效觀看秒數、最高分及完課狀態。
+* 研習證明：資格查詢，不等於正式簽發。
+* 公告、問答：新增/編輯並同步至前台。
+* 報表：統計與 CSV 匯出。
+* 系統與稽核：記錄部分後台寫入操作（JSONL 開發型記錄）。
+
+【重要限制】
+目前管理身分僅透過已驗證的單一 Email 設定檢查，非正式多角色 RBAC。
+SQL Server 2022 正式導入需完成 DB migration、資料備份與回復測試；不得直接對既有正式資料庫使用 EnsureCreated 做 schema 更新。
+影音 HLS 上傳轉檔、正式研習證明核發與簽章、核銷、ODF 資料與正式稽核均尚未完成。
+課程排程目前由 JSON 檔管理，非資料庫欄位；寫入時採排他鎖與暫存檔覆寫以降低損壞風險，僅適用單一應用實例。
+課程行事曆日期用於前台檢視/篩選；真正選課截止的伺服器端阻擋仍待實作。
+展示版 /media 檔案可能透過靜態服務公開；正式上線需簽章播放網址與保護教材。
+CSV、學員名冊與成績為個資／學習資料；應僅在安全環境由有權限者下載。
+
+【驗收步驟】
+- 以未登入帳號開啟 /admin/，無法讀取管理資料。
+- 以非管理員登入，/api/admin/overview 回 403。
+- 用指定管理員登入，可開啟管理總覽。
+- 新增測試課程（先存草稿）並在排程設定開放日期，前台行事曆刷新可看到。
+- 新增公告，前台公告區可讀取；編輯 FAQ，前台常見問答同步。
+- 新增題目，學員選修對應課程後能讀取題目（編輯題庫前先確認測驗需求）。
+- CSV 下載包含正確欄位與資料，無繞過身份驗證。
+
+【測試狀態】
+已進行 JavaScript node --check、打包 ZIP 完整性檢查。此工具環境沒有 dotnet SDK，C# 實際建置與 DB 運行尚待 Windows 驗收。

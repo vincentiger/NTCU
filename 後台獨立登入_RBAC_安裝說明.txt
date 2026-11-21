@@ -1,0 +1,28 @@
+原住民族教育師資研習平台－獨立後台登入＋RBAC 更新
+====================================================
+
+1. 安裝：先停止網站、備份 C:\NTCUTrainingWeb，將 ZIP 內容依目錄直接覆蓋到 C:\NTCUTrainingWeb。
+2. 本次更新不覆蓋 App_Data/training.db、課程排程檔、前台頁面、圖片或既有會員資料。
+3. 使用既有 Restart_NTCUTrainingWeb.bat 重啟；BAT 已設定 NTCU_ADMIN_EMAIL=vincent@volx.com。
+4. 初次後台管理員帳號：vincent@volx.com 必須已在前台註冊且完成 Email 驗證，使用該帳號原有密碼直接登入 /admin/login.html。
+   只有設定環境變數不會自動建立帳號，也不會自動登入。
+5. 網址：http://localhost:5080/admin/；未登入時伺服器自動導向 /admin/login.html。
+6. 首次登入後，左側「角色與權限」可為已驗證會員分配角色，或調整角色的各個功能權限。
+7. 內建角色：系統管理員、課程管理員、講師、稽核／查核人員、行政承辦。
+8. 權限以 App_Data/admin-rbac.json 儲存，第一次指派後自動建立。請將此檔納入備份；不要放到 wwwroot。
+9. 前台與後台使用不同 Cookie；登入前台不代表登入後台。後台登出只移除後台 Cookie。
+10. 所有 /api/admin/* 業務 API 由後端 Endpoint Filter 按權限檢查，不靠隱藏按鈕作為安全措施。
+11. 失去所有有效授權的後台帳號，後續 API 將拒絕，重新整理管理頁也會被導回登入頁。
+12. HTTP /localhost 為開發環境；正式機必須使用 HTTPS 並進行 RBAC、CSRF、弱密碼、權限升降、稽核及安全測試。
+
+測試：
+ A. 未登入前往 /admin/ -> 顯示獨立登入頁，無管理工作台。
+ B. 未登入 GET /api/admin/courses -> 401。
+ C. 用已驗證 vincent@volx.com 登入 /admin/login.html -> 成功顯示工作台。
+ D. 給另一個會員指派「講師」，再用另一瀏覽器登入 -> 看不到「角色與權限」，直接 POST /api/admin/courses -> 403。
+ E. 撤銷該會員所有角色，重新整理 -> 重新要求登入，API 拒絕。
+ F. 後台登出後，前台登入狀態不受影響。
+
+注意：系統管理員在啟動環境變數指定的 Email 取得全權限。正式部署需改為經審核之管理員建立與復原機制；並應導入資料庫／版本化 migration、MFA、集中式不可竄改稽核與長期權限審查。
+
+已驗證：JavaScript 語法、更新包目錄與 ZIP 檔完整性。此環境未安裝 dotnet SDK，請以 Windows `dotnet build` 作 C# 編譯驗證。

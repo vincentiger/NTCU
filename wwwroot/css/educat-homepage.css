@@ -1,0 +1,72 @@
+/* Licensed Educat homepage adaptation. Kept separate from inner-page styles. */
+.brand.ntcu-brand{gap:18px;min-width:0}.brand.ntcu-brand .brand-logo{width:360px;height:auto;max-width:48vw;flex:0 1 360px;object-fit:contain}.brand.ntcu-brand strong{font-size:17px}.brand.ntcu-brand small{font-size:9px;letter-spacing:.6px}.ntcu-brand>span{border-left:1px solid #dfe5e9;padding-left:18px}
+.educat-home{--home-green:#86bc42;--home-navy:#2d3e50}
+.educat-home .educat-slider{min-height:560px}
+.educat-home .ec-slide{min-height:560px;padding:55px max(65px,calc((100vw - 1110px)/2));justify-content:flex-end;background-position:center;position:relative}
+.educat-home .ec-slide:before{background:#486d2ae8;inset:0 0 0 auto;width:64%;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);z-index:-1}
+.educat-home .ec-slide-copy{width:51%;max-width:620px;padding:25px 0 50px 35px;color:#fff}
+.educat-home .ec-slide-copy h1,.educat-home .ec-slide-copy h2{color:#fff;font-size:clamp(32px,3.7vw,56px);font-weight:800;line-height:1.35;margin:16px 0 24px;letter-spacing:1px}
+.educat-home .ec-slide-copy p{font-size:16px;line-height:1.9;color:#fff}
+.educat-home .ec-eyebrow{color:#e2f2cf;font-size:12px;letter-spacing:2px}
+.educat-title-rule{display:block;width:65%;height:4px;background:#fff;margin:0 0 24px}
+.educat-home .ec-hero-actions{justify-content:flex-end}
+.educat-home .ec-hero-cta{background:#2d3e50;color:#fff;border:1px solid #2d3e50;padding:14px 28px}
+.educat-home .ec-hero-cta:hover{background:#1e2c39}
+.educat-home .ec-hero-arrow{width:44px;height:48px;border-radius:0;background:#2d3e5099;border:1px solid #ffffffa0}
+.educat-slide-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+.educat-slide-dot{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:0}.educat-slide-dot span{display:block;width:11px;height:11px;border:2px solid #fff;transform:rotate(45deg);background:#2d3e50}.educat-slide-dot.active span{background:#86bc42}
+.educat-about{position:relative;width:100vw;margin:100px calc(50% - 50vw) 0;padding:0 max(28px,calc((100vw - 1110px)/2)) 48px;background:#eee url('/images/educat/banner-1.jpg') center / cover no-repeat;min-height:360px;color:#2d3e50}
+.educat-about-ribbon{position:relative;top:-20px;background:#86bc42;max-width:760px;padding:24px 50px 24px 0;isolation:isolate}
+.educat-about-ribbon:before{content:'';position:absolute;inset:0 0 0 -50vw;background:#86bc42;z-index:-1}.educat-about-ribbon:after{content:'';position:absolute;left:100%;top:0;bottom:0;width:55px;background:#86bc42;clip-path:polygon(0 0,0 100%,100% 100%)}
+.educat-about-ribbon h2{margin:0;font-size:30px;color:#23351a}.educat-about-copy{max-width:650px;padding-top:8px}.educat-about-copy p{font-size:17px;line-height:2;color:#253746}.educat-about-copy .actions{margin-top:26px}
+.educat-section-heading{text-align:center;margin:0 auto 55px;max-width:720px}.educat-section-heading>span{font-size:11px;letter-spacing:2.5px;color:#527c20;font-weight:700}.educat-section-heading h2{color:#2d3e50;font-size:32px;line-height:1.4;margin:10px 0 12px}.educat-section-heading p{color:#596b77;font-size:15px;margin:12px 0 0}.educat-heading-rule{display:flex;align-items:center;justify-content:center;gap:14px;color:#527c20;font-size:24px;line-height:1}.educat-heading-rule:before,.educat-heading-rule:after{content:'';width:66px;height:1px;background:#86bc42}
+.educat-courses,.educat-latest,.educat-services{padding:85px 0 60px}
+.educat-course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:80px}
+.educat-course{display:flex;flex-direction:column;min-width:0;position:relative;padding:0 22px 26px;background:#f6f6f6;border-bottom:3px solid #86bc42}
+.educat-course-art{position:relative;margin:-35px 0 0;height:210px;background:linear-gradient(135deg,#dde8d1,#b5c8aa);overflow:hidden}.educat-course:nth-child(2) .educat-course-art{background:linear-gradient(135deg,#e5dbce,#c6af94)}.educat-course:nth-child(3) .educat-course-art{background:linear-gradient(135deg,#dae3ed,#a8bed2)}
+.educat-course-portrait{display:block;width:210px;height:210px;margin:auto;background-image:url('/images/header-youth-portraits.png');background-size:200% 200%;background-repeat:no-repeat}.educat-course-portrait.portrait-0{background-position:0 0}.educat-course-portrait.portrait-1{background-position:100% 0}.educat-course-portrait.portrait-2{background-position:0 100%}
+.educat-course-copy{padding-top:24px;flex:1}.educat-course h3{font-size:21px;line-height:1.5;margin:8px 0 14px;color:#2d3e50}.educat-course p{font-size:14px;line-height:1.9;color:#52616c;overflow-wrap:anywhere}.educat-course-meta{font-size:12px;color:#596b77;border-top:1px solid #d7dfe4;padding-top:14px;margin-top:20px}.educat-course>.actions{margin-top:22px}
+.educat-more{margin-top:38px;justify-content:flex-end}
+.educat-facts{width:100vw;margin:30px calc(50% - 50vw) 0;padding:72px max(28px,calc((100vw - 1110px)/2));background:linear-gradient(#ffffffe6,#ffffffe6),url('/images/educat/banner-2.jpg') center / cover}
+.educat-fact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px;margin:0;text-align:center}.educat-fact-grid dt{font-weight:700;font-size:21px;color:#2d3e50}.educat-fact-grid dt:after{content:'';display:block;width:52px;height:2px;background:#86bc42;margin:17px auto 24px}.educat-fact-grid dd{margin:0;font-size:52px;line-height:1.1;color:#2d3e50;font-weight:800}.educat-fact-grid small{font-size:14px;font-weight:400}
+.educat-news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px}.educat-news{padding:28px;background:#f6f6f6;border-left:3px solid #86bc42;display:flex;flex-direction:column;min-width:0}.educat-news time{font-size:13px;color:#527c20;font-weight:700}.educat-news h3{color:#2d3e50;font-size:21px;line-height:1.5}.educat-news p{font-size:15px;line-height:1.9;color:#596b77;overflow-wrap:anywhere}.educat-news .actions{margin-top:auto;padding-top:18px}
+.educat-services{padding-top:35px}.educat-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.educat-service-grid article{padding:28px;border:1px solid #dfe5e9;min-width:0}.educat-step{display:block;font-size:40px;line-height:1;color:#527c20}.educat-service-grid h3{font-size:21px;color:#2d3e50}.educat-service-grid p{font-size:14px;color:#596b77}.educat-service-grid .actions{margin-top:24px}
+.educat-join{display:flex;justify-content:space-between;align-items:center;gap:30px;background:#86bc42;color:#24361a;padding:38px 40px;margin:15px 0 0}.educat-join h2{font-size:28px;margin:8px 0}.educat-join p{margin:0}.educat-join span{font-size:11px;letter-spacing:2px}.educat-join .actions{margin:0;flex-shrink:0}
+@media(max-width:1100px){.brand.ntcu-brand .brand-logo{width:290px;flex-basis:290px}.ntcu-brand>span{display:none}.educat-home .ec-slide-copy{width:58%;padding-left:20px}.educat-home .ec-slide:before{width:72%}.educat-about-ribbon{max-width:65%}.educat-course-grid{gap:20px}.educat-course{padding-left:16px;padding-right:16px}}
+@media(max-width:760px){.brand.ntcu-brand .brand-logo{width:300px;max-width:85vw;flex-basis:300px}.educat-home .ec-slide{min-height:520px;padding:45px 45px 60px}.educat-home .educat-slider{min-height:520px}.educat-home .ec-slide:before{width:100%;clip-path:none;background:#314c25da}.educat-home .ec-slide-copy{width:100%;max-width:none;padding:12px 0 25px}.educat-home .ec-slide-copy h1,.educat-home .ec-slide-copy h2{font-size:34px}.educat-home .ec-slide-copy p{font-size:15px}.educat-home .ec-hero-arrow{width:32px;height:44px}.educat-about{margin-top:65px;padding:0 22px 35px;background-position:70% center}.educat-about-ribbon{max-width:86%;padding:20px 14px 20px 0}.educat-about-ribbon h2{font-size:23px}.educat-about-copy{max-width:100%;background:#eeeeeedd;padding:16px}.educat-about-copy p{font-size:15px}.educat-courses,.educat-latest,.educat-services{padding:55px 0 35px}.educat-course-grid,.educat-service-grid{grid-template-columns:1fr}.educat-course-grid{gap:65px}.educat-course-art{height:220px}.educat-course-portrait{width:220px;height:220px}.educat-section-heading h2{font-size:27px}.educat-section-heading{margin-bottom:38px}.educat-facts{padding:50px 22px}.educat-fact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 15px}.educat-fact-grid dt{font-size:18px}.educat-fact-grid dd{font-size:40px}.educat-join{flex-direction:column;align-items:stretch;padding:28px 22px}.educat-join h2{font-size:25px}.educat-join .actions{justify-content:flex-end}.educat-about-ribbon:after{width:24px}}
+@media(prefers-reduced-motion:no-preference){.educat-home .ec-slide:not([hidden]) .ec-slide-copy>h1,.educat-home .ec-slide:not([hidden]) .ec-slide-copy>h2{animation:educat-title-fade-up 2s cubic-bezier(.2,.65,.3,1) 0s both}@keyframes educat-title-fade-up{from{opacity:0;transform:translate3d(0,48px,0)}to{opacity:1;transform:translate3d(0,0,0)}}}
+/* Entry view matched to the supplied Educat reference. */
+.topline:before{inset:0 0 0 56%;transform:skewX(-23deg)}
+.topbar{display:flex;flex-direction:row;justify-content:space-between;gap:20px;min-height:50px}
+.topbar .header-actions{margin:0;flex-shrink:0;width:auto}.topbar .header-welcome{color:white}.topbar .btn{padding:5px 12px;min-height:36px;background:transparent;color:#fff;border-color:transparent;font-size:13px}.topbar .btn.primary{background:transparent!important;color:#fff!important;border-color:transparent!important}
+.header .headrow{max-width:1200px;min-height:118px;display:flex;flex-wrap:nowrap;gap:30px;padding:20px 15px}
+.brand.ntcu-brand{flex:0 0 275px;min-width:0}.brand.ntcu-brand .brand-logo{width:275px;max-width:100%;flex:0 1 275px;height:auto}.ntcu-brand>span,.header-meta{display:none}
+.header .navbar{flex:1;min-width:0;border:0}.header .navbar>.wrap{padding:0;max-width:none;width:100%}.header #nav{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:0}.header #nav button{font-size:12px;padding:12px 9px;white-space:nowrap}
+.educat-home .ec-slide[data-ec-slide="0"]{background-image:url('/images/educat/entry-1.jpg')}
+.educat-home .educat-slider,.educat-home .ec-slide{min-height:max(600px,calc(100svh - 168px))}
+.educat-home .ec-slide{padding:60px max(55px,calc((100vw - 1170px)/2));background-position:center}
+.educat-home .ec-slide:before{width:63%;background:rgba(134,188,66,.65);clip-path:polygon(25% 0,100% 0,100% 100%,0 100%)}
+.educat-home .ec-slide-copy{width:42%;max-width:530px;padding:25px 0;color:white}.educat-home .ec-eyebrow{display:none}
+.educat-home .ec-slide-copy h1,.educat-home .ec-slide-copy h2{font-size:clamp(34px,3.2vw,60px);line-height:1.12;letter-spacing:0;margin:0 0 26px}
+.educat-home .ec-slide-copy p{font-size:14px;line-height:1.9;text-shadow:0 1px 2px #304521}.educat-title-rule{width:65%;margin-bottom:20px}.educat-home .ec-hero-actions{margin-top:30px}
+@media(min-width:1101px){.educat-home .ec-hero-arrow,.educat-slide-dots{opacity:0;transition:opacity .15s}.educat-slider:hover .ec-hero-arrow,.educat-slider:hover .educat-slide-dots,.educat-slider:focus-within .ec-hero-arrow,.educat-slider:focus-within .educat-slide-dots{opacity:1}}
+@media(max-width:1100px){.header .headrow{gap:15px}.brand.ntcu-brand{flex-basis:230px}.header #nav button{padding:10px 7px}.educat-home .ec-slide-copy{width:48%}.educat-home .ec-slide-copy h1,.educat-home .ec-slide-copy h2{font-size:38px}}
+@media(max-width:760px){.topbar{flex-wrap:wrap;gap:6px;padding:8px 15px}.topbar>span{font-size:10px}.topbar .header-actions{margin-left:auto}.header .headrow{display:flex;flex-wrap:wrap;gap:16px;padding:18px 15px;min-height:0}.brand.ntcu-brand{flex:0 1 275px}.header .navbar{flex:0 0 100%;background:#2d3e50;padding:8px}.header #nav{display:none}.header #nav.mobile-open{display:flex;flex-direction:column;align-items:stretch}.header #nav button{text-align:right;min-height:44px}.educat-home .educat-slider,.educat-home .ec-slide{min-height:600px}.educat-home .ec-slide{padding:50px 36px;background-position:35% center}.educat-home .ec-slide:before{width:100%;clip-path:none;background:rgba(38,63,27,.72)}.educat-home .ec-slide-copy{width:100%;max-width:none;padding:20px 0}.educat-home .ec-slide-copy h1,.educat-home .ec-slide-copy h2{font-size:32px;line-height:1.3}.educat-home .ec-slide-copy p{font-size:14px}}
+
+/* Extend the skewed strip beyond the edge to avoid a navy corner. */
+.topline:before{right:-40px}
+/* Shared banner tint and slant; portraits retain their original opacity. */
+:root{--banner-green:rgba(134,188,66,.65);--banner-slant:-21.5deg}
+.page-head-portrait{opacity:1}
+.page-head.page-head-illustrated:after{content:"";position:absolute;top:0;bottom:0;right:-100px;width:375px;background:var(--banner-green);transform:skewX(var(--banner-slant));transform-origin:left bottom;pointer-events:none;z-index:0}
+.educat-home .ec-slide{overflow:hidden}
+.educat-home .ec-slide:before{right:-500px;width:calc(63% + 500px);clip-path:none;background:var(--banner-green);transform:skewX(var(--banner-slant));transform-origin:left bottom}
+@media(max-width:760px){.page-head.page-head-illustrated:after{width:265px}.educat-home .ec-slide:before{right:0;width:100%;transform:none;background:rgba(38,63,27,.72)}}
+@media(max-width:480px){.page-head.page-head-illustrated:after{width:230px}}
+
+/* Keep portrait colors above the green banner overlay. */
+.page-head-portrait{opacity:1;z-index:1}.page-head-copy{z-index:2}
+
+
+.page-head-portrait-image{background:none;object-fit:contain;object-position:center bottom;opacity:1;z-index:1}
+
