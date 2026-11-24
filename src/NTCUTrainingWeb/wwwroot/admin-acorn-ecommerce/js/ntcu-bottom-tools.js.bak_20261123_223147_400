@@ -1,0 +1,76 @@
+/* Acorn footer V10: preserve original Acorn menu actions and account dropdown. */
+(function(){
+  'use strict';
+  function init(){
+    var nav=document.querySelector('#nav .nav-content');
+    if(!nav)return;
+    var tools=nav.querySelector('ul.menu-icons');
+    var user=nav.querySelector('.user-container');
+    var menu=nav.querySelector('.menu-container');
+    if(!tools||!user||!menu)return;
+    var footer=nav.querySelector('.ntcu-sidebar-footer');
+    if(!footer){
+      footer=document.createElement('div');
+      footer.className='ntcu-sidebar-footer';
+      footer.setAttribute('aria-label','管理員與側欄工具');
+      menu.insertAdjacentElement('afterend',footer);
+    }
+    var bar=footer.querySelector('.ntcu-sidebar-userbar');
+    if(!bar){
+      bar=document.createElement('div');
+      bar.className='ntcu-sidebar-userbar';
+      footer.appendChild(bar);
+    }
+    // Move existing Acorn user dropdown instead of creating a second disconnected account control.
+    bar.appendChild(user);
+    user.classList.add('ntcu-bottom-user');
+    var name=user.querySelector('.name');
+    if(name)name.textContent='Vincent';
+    var anchor=user.querySelector('a.user');
+    if(anchor){anchor.setAttribute('aria-label','Vincent，管理員選單');anchor.title='Vincent，管理員選單';}
+    var settings=bar.querySelector('.ntcu-tools-toggle');
+    if(!settings){
+      settings=document.createElement('button');
+      settings.className='ntcu-tools-toggle';
+      settings.type='button';
+      settings.setAttribute('aria-label','顯示側欄工具');
+      settings.setAttribute('aria-expanded','false');
+      settings.title='側欄工具';
+      settings.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 2.7h2.8l.45 2.15c.56.17 1.1.4 1.6.67l1.83-1.27 1.98 1.98-1.27 1.83c.27.5.5 1.04.67 1.6l2.15.45v2.8l-2.15.45c-.17.56-.4 1.1-.67 1.6l1.27 1.83-1.98 1.98-1.83-1.27c-.5.27-1.04.5-1.6.67l-.45 2.15h-2.8l-.45-2.15c-.56-.17-1.1-.4-1.6-.67l-1.83 1.27-1.98-1.98 1.27-1.83c-.27-.5-.5-1.04-.67-1.6l-2.15-.45v-2.8l2.15-.45c.17-.56.4-1.1.67-1.6L4.76 6.26l1.98-1.98 1.83 1.27c.5-.27 1.04-.5 1.6-.67z"/><circle cx="12" cy="11.5" r="3"/></svg>';
+      bar.appendChild(settings);
+    }
+    footer.appendChild(tools);
+    tools.classList.add('ntcu-bottom-tools');
+    tools.id='ntcu-bottom-tools';
+    tools.setAttribute('aria-label','側欄工具');
+    settings.setAttribute('aria-controls','ntcu-bottom-tools');
+    ['搜尋','固定或收合側欄','切換外觀','通知'].forEach(function(label,i){
+      var a=tools.children[i]&&tools.children[i].querySelector('a');
+      if(a){a.setAttribute('aria-label',label);a.title=label;}
+    });
+    // Keep all four tools reachable to keyboard and on touchscreen.
+    settings.addEventListener('click',function(e){
+      e.preventDefault();
+      var open=footer.classList.toggle('ntcu-tools-open');
+      settings.setAttribute('aria-expanded',String(open));
+      settings.setAttribute('aria-label',open?'隱藏側欄工具':'顯示側欄工具');
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&footer.classList.contains('ntcu-tools-open')){
+        footer.classList.remove('ntcu-tools-open');
+        settings.setAttribute('aria-expanded','false');
+        settings.setAttribute('aria-label','顯示側欄工具');
+        settings.focus();
+      }
+    });
+    document.addEventListener('pointerdown',function(e){
+      if(!footer.contains(e.target)&&footer.classList.contains('ntcu-tools-open')){
+        footer.classList.remove('ntcu-tools-open');
+        settings.setAttribute('aria-expanded','false');
+        settings.setAttribute('aria-label','顯示側欄工具');
+      }
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();

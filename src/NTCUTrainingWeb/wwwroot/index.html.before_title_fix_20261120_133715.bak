@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/x-icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原住民族教育師資線上研習平台｜Education Center</title>
+<meta name="description" content="原住民族教育師資線上研習課程，提供註冊、選課、影片學習、線上測驗與學習成果查詢。">
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/education-center.css?v=20261120-ai1"><link rel="stylesheet" href="/css/accessibility-mobile.css"><script defer src="/js/app.js?v=20261120-ai1"></script>
+<link rel="stylesheet" href="/css/ai-assistant-widget.css?v=20261120-ascii6">
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<div class="topline"><div class="wrap topbar"><span>國立臺中教育大學｜原住民族教育師資線上研習課程網站</span></div></div>
+<header class="header"><div class="wrap headrow">
+<button class="brand" data-page="home" aria-label="返回首頁"><img class="brand-logo" src="/images/education-logo.png" alt="" width="68" height="68"><span><strong>原住民族教育師資研習平台</strong><small>INDIGENOUS EDUCATION · ONLINE LEARNING</small></span></button>
+<div class="header-meta" aria-hidden="true"><span class="meta-badge">✦</span><span><b>師資專業成長</b><small>線上研習與學習歷程</small></span></div>
+<div class="header-actions"><span id="welcome" class="header-welcome hidden" aria-live="polite"></span><button id="loginNav" class="btn light" data-page="login">會員登入</button><button id="registerNav" class="btn primary" data-page="register">註冊帳號</button><button id="logoutNav" class="btn light hidden">登出</button></div>
+</div></header>
+<nav class="navbar" aria-label="網站主選單"><div class="wrap"><button type="button" id="mobileMenuToggle" class="mobile-menu-toggle" aria-controls="nav" aria-expanded="false">開啟選單</button><div class="menu" id="nav"><button data-page="home" class="on">首頁</button><button data-page="news">公告資訊</button><button data-page="courses">選課專區</button><button data-page="mine">我的課程</button><button data-page="progress">學習數據</button><button data-page="survey">滿意度問卷</button><button data-page="faq">常見問答</button><button data-page="assistant">AI 助理</button><button data-page="downloads">下載區</button><button data-page="contact">與我們聯絡</button><button data-page="profile">個人資料</button></div></div></nav>
+<main id="main" class="wrap" tabindex="-1"><div id="app"></div></main>
+<footer><div class="wrap footer-grid"><div><strong>原住民族教育師資線上研習平台</strong><p>融合文化教育、專業研習與數位學習</p></div><div><b>快捷入口</b><p><button data-page="courses">課程總覽</button> · <button data-page="mine">我的課程</button> · <button data-page="faq">常見問答</button><button data-page="assistant">AI 助理</button></p></div><div><b>學習資源</b><p>課程選修、有效觀看、測驗與研習證明</p></div></div><div class="wrap legal">© 原住民族教育師資研習平台｜相關研習辦法及服務資訊以公告為準。</div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script defer src="/js/ai-assistant-widget.js?v=20261120-ascii6"></script>
+</body></html>

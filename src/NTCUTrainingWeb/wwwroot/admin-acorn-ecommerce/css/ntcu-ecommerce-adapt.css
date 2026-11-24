@@ -1,0 +1,20 @@
+
+/* Acorn ecommerce original assets remain unchanged. This stylesheet only adapts local content. */
+:root{font-family:'Nunito Sans','Microsoft JhengHei',sans-serif}
+#ntcu-admin-main{padding-top:1.5rem}
+#ntcu-stats .card{min-height:145px}
+.ntcu-stat-value{font-size:1.45rem;font-weight:700;color:var(--primary,#19a56e)}
+.ntcu-stat-icon{width:42px;height:42px;display:inline-flex;border:1px solid #1ca36b;border-radius:50%;align-items:center;justify-content:center;font-size:1.25rem;color:#16a46b;margin-bottom:10px}
+#ntcu-list-panel .card{border-radius:14px}
+#ntcu-tbody td{vertical-align:middle}
+.ntcu-action-btn{white-space:nowrap}
+#menu a[data-panel]:focus-visible{outline:3px solid white;outline-offset:-3px}
+#ntcu-admin-main button:focus-visible,#ntcu-admin-main input:focus-visible,#ntcu-admin-main select:focus-visible{outline:3px solid #1472c4;outline-offset:2px}
+.ntcu-recent-row{display:flex;justify-content:space-between;gap:8px;padding:13px 0;border-bottom:1px solid #edf0f2}
+.ntcu-recent-row:last-child{border-bottom:0}
+.ntcu-activity-name{font-weight:700}
+.ntcu-sub{color:#82919a;font-size:12px}
+.ntcu-pill{font-size:11px;border:1px solid #2eae73;border-radius:22px;color:#15915d;padding:2px 8px;white-space:nowrap}
+#ntcu-dashboard-panel .card{border-radius:15px}
+#ntcu-list-panel [hidden],#ntcu-dashboard-panel[hidden]{display:none!important}
+@media(max-width:768px){.ntcu-stat-value{font-size:1.1rem}#ntcu-admin-main{padding-top:1rem}}

@@ -1,0 +1,17 @@
+/* NTCU player: learning-time rules; scoped so other pages remain unchanged. */
+.ntcu-watch-policy{margin:16px 0 8px;border:1px solid #b9d9ce;border-radius:10px;background:#f6fbf8;color:#213b35;overflow:hidden}
+.ntcu-watch-policy summary{cursor:pointer;list-style:none;padding:13px 14px;font-size:1rem;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ntcu-watch-policy summary::-webkit-details-marker{display:none}
+.ntcu-watch-policy summary::after{content:'＋';font-size:1.25em;flex-shrink:0}
+.ntcu-watch-policy[open] summary::after{content:'－'}
+.ntcu-watch-policy summary:focus-visible{outline:3px solid #007ba8;outline-offset:-3px}
+.ntcu-watch-policy .ntcu-policy-hint{font-size:.8rem;font-weight:400;color:#3b6256;margin-left:auto}
+.ntcu-policy-content{padding:0 12px 13px;max-height:min(42vh,380px);overflow-y:auto;overscroll-behavior:contain}
+.ntcu-policy-intro,.ntcu-policy-note{font-size:.85rem;line-height:1.65;margin:5px 0 10px}
+.ntcu-watch-policy table{border-collapse:collapse;width:100%;font-size:.82rem;line-height:1.5;table-layout:fixed}
+.ntcu-watch-policy th,.ntcu-watch-policy td{padding:9px 7px;text-align:left;border-bottom:1px solid #d5e3dd;vertical-align:top;overflow-wrap:anywhere}
+.ntcu-watch-policy thead th{background:#e7f2eb;font-weight:700}
+.ntcu-watch-policy tbody th{width:45%;font-weight:500}
+.ntcu-watch-policy tbody td{width:55%}
+.ntcu-policy-note{margin-top:12px;color:#455e54}
+@media(max-width:750px){.ntcu-policy-content{max-height:none}.ntcu-watch-policy table{font-size:.87rem}}

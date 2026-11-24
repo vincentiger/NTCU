@@ -1,0 +1,17 @@
+[
+  {
+    "Directory": "D:\\NTCUTrainingWeb\\wwwroot",
+    "FileCount": 576,
+    "Differences": 0
+  },
+  {
+    "Directory": "D:\\NTCU-LMS\\src\\NTCUTrainingWeb\\wwwroot",
+    "FileCount": 576,
+    "Differences": 0
+  },
+  {
+    "Directory": "D:\\NTCU-LMS\\artifacts\\publish\\wwwroot",
+    "FileCount": 576,
+    "Differences": 0
+  }
+]

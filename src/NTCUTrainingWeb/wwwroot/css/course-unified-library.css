@@ -1,0 +1,24 @@
+/* NTCU unified course search UI */
+.ntcu-course-library{max-width:1000px;margin:0 auto 28px;background:#fff;border:1px solid #dce5e9;border-radius:12px;padding:24px;color:#173449}
+.ntcu-course-library h2{font-size:1.35rem;margin:0 0 18px}
+.ntcu-course-library__filters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(160px,220px) auto;align-items:end;gap:14px;margin-bottom:18px}
+.ntcu-course-library__filters label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.ntcu-course-library__filters input,.ntcu-course-library__filters select{width:100%;min-height:46px;border:1px solid #aebfca;border-radius:5px;padding:8px 12px;background:#fff;font:inherit;color:#152f42}
+.ntcu-course-library__count{font-size:14px;color:#526879}
+.ntcu-course-library__item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #e1e8eb}
+.ntcu-course-library__item[hidden]{display:none}
+.ntcu-course-library__item h3{font-size:18px;margin:0 0 6px;color:#153851}
+.ntcu-course-library__item p{font-size:14px;color:#536a78;margin:3px 0}
+.ntcu-course-library__item .btn{flex:none;min-width:124px;min-height:44px}
+.ntcu-course-library__empty{padding:16px;color:#526879}
+.ntcu-course-library__footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:22px}
+.ntcu-course-library__back{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 auto 16px;max-width:1000px}
+.ntcu-course-library__back strong{font-size:17px}
+.ntcu-course-library__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ntcu-course-library__stats>div{border-bottom:1px solid #e0e8eb;padding:8px 0}
+.ntcu-course-library__stats dt{font-size:13px;color:#607383}
+.ntcu-course-library__stats dd{font-size:16px;margin:6px 0 0;font-weight:600}
+.ntcu-course-library__note{font-size:13px;color:#637586;margin-top:15px;line-height:1.7}
+.ntcu-course-library__ineligible{display:inline-flex;padding:10px 14px;background:#f1f3f5;color:#576775}
+.ntcu-course-library button:focus-visible,.ntcu-course-library input:focus-visible,.ntcu-course-library select:focus-visible,.ntcu-course-library a:focus-visible{outline:3px solid #165ac7;outline-offset:3px}
+@media(max-width:700px){.ntcu-course-library{padding:15px}.ntcu-course-library__filters{grid-template-columns:1fr}.ntcu-course-library__item{align-items:stretch;flex-direction:column}.ntcu-course-library__item .btn{align-self:flex-end}.ntcu-course-library__stats{grid-template-columns:1fr}}

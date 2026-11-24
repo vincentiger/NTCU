@@ -1,0 +1,105 @@
+/* NTCU — independent accessible assistant, desktop + mobile */
+.ntcu-fa, .ntcu-fa * { box-sizing: border-box; }
+.ntcu-fa { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 10000; font-family: system-ui, -apple-system, 'Noto Sans TC', sans-serif; color: #173b37; }
+.ntcu-fa-launch { position: relative; display: grid; place-items: center; width: 68px; height: 68px; padding: 4px; border: 3px solid #fff; border-radius: 50%; background: #d5f3f5; box-shadow: 0 5px 20px #0b3d3570; cursor: pointer; overflow: visible; transition: transform .2s ease; }
+.ntcu-fa-launch:hover { transform: translateY(-3px); }
+.ntcu-fa-launch img { display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.ntcu-fa-launch-label { position: absolute; bottom: -11px; left: 50%; transform: translateX(-50%); padding: 2px 8px; border-radius: 30px; background: #166e5f; color: #fff; font-weight: 700; font-size: 11px; white-space: nowrap; box-shadow: 0 2px 5px #0002; }
+.ntcu-fa-dialog { position: absolute; right: 0; bottom: 86px; display: flex; flex-direction: column; width: min(390px, calc(100vw - 28px)); height: min(590px, calc(100dvh - 135px)); border: 1px solid #cbded7; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 15px 55px #113d3870; }
+.ntcu-fa-dialog[hidden] { display: none !important; }
+.ntcu-fa-header { flex: none; display: flex; align-items: center; gap: 10px; background: #1f866d; color: #fff; padding: 11px 12px; }
+.ntcu-fa-header img { width: 40px; height: 40px; border-radius: 50%; background: #d5f3f5; }
+.ntcu-fa-heading { min-width: 0; flex: 1; }
+.ntcu-fa-heading strong { display: block; font-size: 16px; }
+.ntcu-fa-heading small { color: #effff7; font-size: 12px; }
+.ntcu-fa-close { width: 40px; height: 40px; border: 1px solid #e4fff5; border-radius: 10px; background: #146851; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+.ntcu-fa-chat { flex: 1; min-height: 110px; overflow-y: auto; overscroll-behavior: contain; background: #f5f9f7; padding: 12px; }
+.ntcu-fa-message { max-width: 94%; margin-bottom: 12px; padding: 11px 13px; background: #fff; border-radius: 14px; box-shadow: 0 1px 5px #00000014; overflow-wrap: anywhere; }
+.ntcu-fa-message strong { font-size: 13px; color: #155e51; }
+.ntcu-fa-message p { margin: 5px 0 0; line-height: 1.7; font-size: 14px; white-space: pre-wrap; }
+.ntcu-fa-user { margin-left: auto; background: #e6f4e7; }
+.ntcu-fa-sources { margin: 8px 0 0; padding-left: 20px; font-size: 13px; }
+.ntcu-fa-sources a { color: #116b5a; text-decoration: underline; }
+.ntcu-fa-shortcuts { flex: none; background: #fff; padding: 10px 12px 8px; border-top: 1px solid #dbe8e0; }
+.ntcu-fa-shortcuts-title { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.ntcu-fa-categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.ntcu-fa-category { border: 1px solid #bed5c9; border-radius: 8px; background: #fff; color: #18584a; padding: 7px 3px; cursor: pointer; font-size: 11px; line-height: 1.4; }
+.ntcu-fa-category[aria-pressed="true"] { border-color: #12755d; background: #e8f5ea; font-weight: 700; }
+.ntcu-fa-prompts { display: flex; flex-direction: column; margin-top: 6px; }
+.ntcu-fa-prompt { width: 100%; border: 0; border-bottom: 1px solid #e8ede8; background: #fff; color: #156b58; text-align: left; padding: 5px 3px; cursor: pointer; font-size: 12px; }
+.ntcu-fa-prompt::after { content: '›'; float: right; font-weight: 800; }
+.ntcu-fa-form { flex: none; border-top: 1px solid #dce9e0; padding: 10px 12px; background: #fff; }
+.ntcu-fa-form label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; }
+.ntcu-fa-compose { display: flex; gap: 6px; }
+.ntcu-fa-compose textarea { flex: 1; min-width: 0; resize: vertical; min-height: 48px; max-height: 100px; border: 1px solid #819d92; border-radius: 8px; background: #fff; color: #12352f; padding: 8px; font: inherit; font-size: 13px; }
+.ntcu-fa-send { flex: none; min-width: 55px; border: none; border-radius: 8px; background: #e7a938; color: #1d2f28; font-weight: 800; cursor: pointer; }
+.ntcu-fa-send:disabled { opacity: .6; cursor: wait; }
+.ntcu-fa-note { display: block; margin-top: 6px; line-height: 1.45; font-size: 11px; color: #51645f; }
+.ntcu-fa :is(button, textarea, a):focus-visible { outline: 3px solid #eea831 !important; outline-offset: 3px; }
+@media(max-width: 600px) {
+  .ntcu-fa { right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .ntcu-fa-launch { width: 60px; height: 60px; }
+  .ntcu-fa-launch img { width: 48px; height: 48px; }
+  .ntcu-fa-dialog { position: fixed; inset: 0; right: 0; bottom: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .ntcu-fa-shortcuts { padding: 7px 12px; }
+  .ntcu-fa-chat { min-height: 75px; }
+}
+@media (prefers-reduced-motion: reduce) { .ntcu-fa-launch { transition: none; } }
+
+/* 20261120: force floating control above full-width homepage slides and sticky headers */
+html body #ntcu-floating-assistant.ntcu-fa {
+  position: fixed !important;
+  inset: auto max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) auto !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 2147483000 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  isolation: isolate;
+}
+html body #ntcu-floating-assistant .ntcu-fa-launch {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 68px !important;
+  height: 68px !important;
+  min-width: 68px !important;
+  min-height: 68px !important;
+  border-radius: 50% !important;
+}
+html body #ntcu-floating-assistant .ntcu-fa-launch img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 62px !important;
+  height: 62px !important;
+  max-width: none;
+  object-fit: cover !important;
+  object-position: 52% center;
+  border-radius: 50%;
+}
+.ntcu-fa-launch-label { z-index: 1; }
+.ntcu-fa-header img { flex: 0 0 40px; object-fit: cover; object-position: 52% center; }
+@media(max-width: 600px) {
+  html body #ntcu-floating-assistant.ntcu-fa {
+    inset: auto max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) auto !important;
+  }
+  html body #ntcu-floating-assistant .ntcu-fa-launch {
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+  }
+  html body #ntcu-floating-assistant .ntcu-fa-launch img {
+    width: 54px !important;
+    height: 54px !important;
+  }
+}
+/* Speech uses the browser's installed Chinese voice without resizing the avatar. */
+.ntcu-fa-voice{flex:none;min-height:36px;padding:5px 8px;border:1px solid #ffffff80;border-radius:5px;background:transparent;color:#fff;font-size:12px;cursor:pointer}
+.ntcu-fa-voice[aria-pressed=false]{opacity:.75}.ntcu-fa-voice:disabled{cursor:default}
+.ntcu-fa-launch.is-speaking{box-shadow:0 0 0 5px #86bc4266,0 5px 20px #0b3d3570}

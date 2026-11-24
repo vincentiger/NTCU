@@ -1,0 +1,20 @@
+/* Separate exam course selector. Matches existing NTCU design without replacing app.js. */
+.ntcu-exam-library {max-width:1000px;margin:0 auto 28px}
+.ntcu-exam-filters {display:flex;gap:14px;align-items:end;flex-wrap:wrap;padding:22px;background:#f6f9f7;border:1px solid #d8e3dc;border-radius:10px}
+.ntcu-exam-field {display:flex;flex-direction:column;gap:7px;flex:1 1 240px;min-width:0}
+.ntcu-exam-field label {font-weight:600;color:#173b45}
+.ntcu-exam-field input,.ntcu-exam-field select {width:100%;min-height:46px;padding:10px 12px;border:1px solid #8baba3;border-radius:5px;font:inherit;background:white;color:#173b45}
+.ntcu-exam-count {margin:20px 0 12px;font-weight:600;color:#28485c}
+.ntcu-exam-results {display:grid;gap:12px}
+.ntcu-exam-item {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;background:#fff;border:1px solid #cfdddc;border-radius:9px}
+.ntcu-exam-item[hidden],.ntcu-exam-empty[hidden]{display:none!important}
+.ntcu-exam-item h2{font-size:19px;line-height:1.4;margin:0 0 8px;color:#173b59}
+.ntcu-exam-item p{margin:0;color:#516678;line-height:1.6;font-size:14px}
+.ntcu-exam-item .btn{flex:0 0 auto;min-height:46px}
+.ntcu-exam-empty{padding:25px;background:#f8f9f9;border:1px solid #dce4e5;border-radius:8px;color:#536879}
+.ntcu-exam-footer{display:flex;justify-content:flex-end;margin-top:22px}
+.ntcu-exam-selected {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0;padding:16px 20px;background:#f3f8f5;border-left:4px solid #388b60;border-radius:6px}
+.ntcu-exam-selected>div{display:flex;flex-direction:column;gap:4px}
+.ntcu-exam-selected small{color:#60736a}.ntcu-exam-selected strong{font-size:20px;color:#183b54}.ntcu-exam-selected span{font-size:14px;color:#596a78}
+.ntcu-exam-library button:focus-visible,.ntcu-exam-library input:focus-visible,.ntcu-exam-library select:focus-visible,.ntcu-exam-selected button:focus-visible {outline:3px solid #175cd3;outline-offset:3px}
+@media(max-width:650px){.ntcu-exam-filters{padding:15px}.ntcu-exam-item{align-items:stretch;flex-direction:column;padding:16px}.ntcu-exam-item .btn{width:100%}.ntcu-exam-selected{align-items:stretch}.ntcu-exam-selected .btn{width:100%}}

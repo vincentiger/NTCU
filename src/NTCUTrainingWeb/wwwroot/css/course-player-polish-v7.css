@@ -1,0 +1,143 @@
+/* NTCU V7 - purely visual refinements to the existing course player.
+   Deliberately preserves the original controls, APIs, timers and all event handlers. */
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information,
+#coursePlayerDialog.ntcu-course-layout-v5.ntcu-clean-course-v6 .ntcu-course-information {
+  background:#fff!important;
+  color:#21384b;
+  font-size:13px!important;
+  line-height:1.6!important;
+}
+/* Clear inherited grey fills inside the left information column. */
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-video-metadata,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-v5-title-row,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-course-intro,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-course-facts,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-course-fact {
+  background:#fff!important;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-v5-title {
+  font-size:15px!important;
+  line-height:1.55!important;
+  font-weight:600!important;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-video-metadata .ntcu-course-fact {
+  font-size:13px!important;
+  padding:6px 2px!important;
+  line-height:1.55!important;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-video-metadata dt,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-video-metadata dd {
+  font-size:13px!important;
+  font-weight:400!important;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-course-intro h4 {
+  font-size:14px!important;
+  line-height:1.5!important;
+  padding:5px 0 8px!important;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-course-intro p,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information .ntcu-course-intro li {
+  font-size:13px!important;
+  line-height:1.75!important;
+}
+/* Upper-right links: small, black, same height and single thin divider. */
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links {
+  min-height:30px!important;
+  margin:0 0 8px!important;
+  padding:0 4px 0 0!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  align-items:center!important;
+}
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links::before,
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links::after {
+  content:none!important;
+  display:none!important;
+}
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-help,
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links .ntcu-v5-return {
+  margin:0!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-help > summary,
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links .ntcu-v5-return {
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  min-height:30px!important;
+  height:30px!important;
+  padding:4px 9px!important;
+  border:0!important;
+  border-bottom:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#111!important;
+  font-size:12px!important;
+  font-weight:400!important;
+  line-height:20px!important;
+  letter-spacing:0!important;
+  text-decoration:none!important;
+}
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-help > summary {
+  border-right:1px solid #9aa1a6!important;
+}
+/* Remove the thin full-width line below top links; keep the actual video border/control bar. */
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-course-video-column > .ntcu-v5-top-links + .course-player-main {
+  border-top:0!important;
+}
+/* Lower-right links match the top strip: light, black and compact. */
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-player-actions-area.ntcu-v5-bottom-actions {
+  margin:7px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-inline-actions {
+  min-height:30px!important;
+  align-items:center!important;
+  border:0!important;
+  background:transparent!important;
+}
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-inline-actions > .ntcu-v5-text-action {
+  box-sizing:border-box!important;
+  min-height:30px!important;
+  height:30px!important;
+  padding:4px 9px!important;
+  color:#111!important;
+  font-size:12px!important;
+  font-weight:400!important;
+  line-height:20px!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+  border:0!important;
+  border-right:1px solid #9aa1a6!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-inline-actions > .ntcu-v5-text-action:last-child {
+  border-right:0!important;
+}
+/* Keep clear keyboard focus even though the links look minimalist. */
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-inline-actions > .ntcu-v5-text-action:focus-visible,
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links button:focus-visible,
+#coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links summary:focus-visible {
+  outline:3px solid #005fcc!important;
+  outline-offset:2px!important;
+}
+@media(max-width:600px) {
+  #coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-inline-actions,
+  #coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links {flex-wrap:wrap!important;}
+  #coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-inline-actions > .ntcu-v5-text-action,
+  #coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-help > summary,
+  #coursePlayerDialog.ntcu-clean-course-v6 .ntcu-v5-top-links .ntcu-v5-return {
+    font-size:12px!important;min-height:36px!important;height:auto!important;
+  }
+}

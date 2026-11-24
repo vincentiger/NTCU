@@ -1,0 +1,99 @@
+/* v5 screenshot-aligned visual layout. Scoped to the existing course-player modal. */
+#coursePlayerDialog.ntcu-course-layout-v5 .course-player-dialog {
+  width:min(1230px, calc(100vw - 24px));
+  max-height:96dvh;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .course-player-layout {
+  display:grid;
+  grid-template-columns:minmax(0, 40%) minmax(0, 60%);
+  gap:0;
+  align-items:stretch;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information {
+  min-width:0;
+  padding:18px 20px 24px;
+  background:#f5f6f7;
+  border-right:3px solid #1d292e;
+  border-radius:0;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-title-row {margin:0 0 10px;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-title {
+  margin:0; padding:0; border:0; color:#173b59;
+  font-size:clamp(1rem,1.55vw,1.18rem); font-weight:700;
+  line-height:1.55; overflow-wrap:anywhere;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-name-label {margin-right:1.25em;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-old-heading,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-original-title {display:none!important;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-facts.ntcu-video-metadata {margin:0 0 22px;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-intro h4 {
+  font-size:1rem; font-weight:700; color:#08795d;
+  padding:8px 0 10px; margin:8px 0 10px;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-intro p {font-size:.98rem;line-height:1.9;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-video-column {
+  min-width:0; padding:15px 16px 20px 16px; background:#fff;
+  display:flex; flex-direction:column;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-links {
+  display:flex;justify-content:flex-end;align-items:center;
+  flex-wrap:wrap;gap:0;min-height:38px;margin:0 0 12px;
+  font-size:.92rem;position:relative;z-index:3;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-help,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-return {flex:none;position:relative;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-help {width:auto!important;min-height:0!important;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-help > summary,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-links .ntcu-v5-return {
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:auto!important; min-width:0!important; height:auto!important; min-height:36px!important;
+  margin:0!important; padding:4px 11px!important; border:0!important;
+  border-radius:0!important; background:transparent!important; box-shadow:none!important;
+  font:inherit!important;font-weight:500!important;color:#183951!important;cursor:pointer;
+  text-decoration:none;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-help > summary {border-right:2px solid #b82f53!important;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-help > summary::after {content:''!important;display:none!important;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-help .ntcu-learning-time-content {
+  position:absolute;top:100%;right:0;width:min(340px, calc(100vw - 50px));
+  max-height:300px;overflow:auto;background:#fff;box-shadow:0 10px 32px rgba(0,0,0,.18);
+  z-index:20;text-align:left;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-video-column .course-player-main {width:100%;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-player-actions-area.ntcu-v5-bottom-actions {
+  margin:12px 0 0!important; padding:0!important;display:block!important;width:100%;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions {
+  display:flex!important;flex-direction:row!important;justify-content:flex-end!important;
+  align-items:center!important;flex-wrap:wrap!important;gap:0!important;
+  width:100%!important; margin:0!important; padding:0!important;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions > .ntcu-v5-text-action {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important; width:auto!important;min-width:0!important;
+  min-height:44px!important;height:auto!important;margin:0!important;padding:7px 11px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#173b59!important;font:inherit!important;
+  font-size:.95rem!important;font-weight:700!important;line-height:1.4!important;
+  text-decoration:none!important;white-space:normal!important;cursor:pointer;
+}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions > .ntcu-v5-text-action:not(:last-child) {border-right:1px solid #8b9ba4!important;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions > .ntcu-v5-text-action:hover,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-links summary:hover,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-links button:hover {color:#12684d!important;text-decoration:underline!important;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions > .ntcu-v5-text-action:focus-visible,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-links summary:focus-visible,
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-links button:focus-visible {outline:3px solid #096db5!important;outline-offset:2px!important;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions > .ntcu-v5-text-action:disabled {opacity:.55;cursor:not-allowed;}
+#coursePlayerDialog.ntcu-course-layout-v5 .ntcu-video-metadata .ntcu-course-fact[hidden] {display:none!important;}
+@media(max-width:850px) {
+  #coursePlayerDialog.ntcu-course-layout-v5 .course-player-layout {grid-template-columns:1fr;}
+  #coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information {border-right:0;border-bottom:2px solid #1d292e;}
+  #coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-video-column {padding:14px 12px 20px;}
+}
+@media(max-width:560px) {
+  #coursePlayerDialog.ntcu-course-layout-v5 .ntcu-course-information {padding:16px 12px;}
+  #coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-top-links {justify-content:flex-start;}
+  #coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions {justify-content:center!important;}
+  #coursePlayerDialog.ntcu-course-layout-v5 .ntcu-v5-inline-actions > .ntcu-v5-text-action {padding:8px 8px!important;font-size:.88rem!important;}
+}

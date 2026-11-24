@@ -1,0 +1,184 @@
+/* Education Center inspired frontend skin. Original source template assets and code not copied. */
+:root{--ec-green:#218e71;--ec-forest:#196b57;--ec-teal:#159c82;--ec-yellow:#f6c948;--ec-cream:#fffaf1;--ec-ink:#253d36;--ec-terracotta:#d57248;--ec-line:#e6e6dd}
+body{background:#fff;color:var(--ec-ink)}
+.wrap{max-width:1215px}
+.topline{background:#1a7b64;color:#f4fff9;border-bottom:1px solid #ffffff28}
+.topbar{min-height:37px;font-size:12px;letter-spacing:.3px}
+.header{background:#fff;box-shadow:0 2px 15px rgba(40,70,54,.08)}
+.headrow{min-height:100px}
+.brand{gap:13px}
+.brand-logo{width:70px;height:70px;flex-basis:70px;object-fit:contain}
+.brand strong{font-size:23px;color:#286d58;letter-spacing:.1px}
+.brand small{color:#879990;font-size:10px;letter-spacing:1.15px}
+.header-meta{border-left:1px solid #e4e8de;padding-left:23px}
+.header-meta b{color:#337d63}
+.meta-badge{background:#e9f5e7;color:#399c78}
+.header-actions .btn{border-radius:3px;font-weight:700}
+.btn.primary,.btn.warn{background:#f4bf43!important;color:#493a1b!important;border-color:#eab443!important}
+.btn.primary:hover,.btn.warn:hover{background:#ffdb76!important}
+.btn.light{background:#f9fdf9;color:#24755c;border-color:#d6e4d8}
+.navbar{background:#258d70;box-shadow:0 6px 20px rgba(24,95,70,.14)}
+.menu{display:flex;align-items:center;flex-wrap:wrap;gap:1px}
+.menu button{color:white;padding:14px 17px;border:0;border-bottom:3px solid transparent;font-weight:700;font-size:14px;white-space:nowrap}
+.menu button:hover,.menu button.on{background:#14765e;color:#fff;border-bottom-color:#ffcf55}
+#main.wrap{max-width:1215px}
+/* Original reference: fullwidth slideshow with left illustration, right text; brighter palette as requested. */
+.ec-hero{position:relative;isolation:isolate;min-height:505px;margin:0 calc((min(1215px,100vw) - 100vw)/2);padding:35px max(25px,calc((100vw - 1215px)/2 + 25px));overflow:hidden;background:linear-gradient(115deg,#168a72 0%,#1aa082 54%,#40ad8e 100%);color:#fff}
+.ec-hero:before{content:'';position:absolute;inset:-90px auto auto -100px;width:370px;height:370px;border:65px solid #ffffff12;border-radius:50%;pointer-events:none}
+.ec-hero-pattern{position:absolute;right:0;top:0;width:70%;height:100%;background:radial-gradient(circle at 94% 16%,#ffeaa428 0 10%,transparent 10.1%),radial-gradient(circle at 82% 74%,#ffffff0c 0 15%,transparent 15.1%);pointer-events:none}
+.ec-slide{max-width:1215px;margin:0 auto;display:grid;grid-template-columns:46% 54%;align-items:center;min-height:435px;gap:15px;position:relative;z-index:1}
+.ec-slide[hidden]{display:none!important}
+.ec-slide-art{position:relative;min-height:405px;display:flex;justify-content:center;align-items:center;order:0}
+.ec-art-circle{width:365px;height:365px;background:linear-gradient(130deg,#f7d78d,#f6ae70);border-radius:50%;border:13px solid #ffffff2a;box-shadow:0 0 0 17px #ffffff13,0 18px 45px #1055402b;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.ec-art-circle img{width:92%;height:92%;object-fit:contain;display:block}
+.ec-art-warm{background:linear-gradient(130deg,#f8c76f,#e98f63)}
+.ec-art-leaf{background:linear-gradient(130deg,#aee4aa,#f4d18a)}
+.ec-art-stamp{position:absolute;right:5%;bottom:17%;border-radius:50%;width:100px;height:100px;background:#f7ce59;color:#385c46;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(12deg);font-size:19px;line-height:1.35;box-shadow:0 13px 30px #145d4a40}
+.ec-slide-copy{padding:35px 0 60px 40px}
+.ec-eyebrow{color:#f8dd8c;font-size:12px;letter-spacing:2.1px;font-weight:800}
+.ec-slide-copy h1{color:white;font-size:48px;letter-spacing:1px;line-height:1.31;margin:22px 0 20px;font-weight:900}
+.ec-slide-copy h1 em{color:#ffe38c;font-style:normal}
+.ec-slide-copy p{color:#eefcf7;max-width:570px;font-size:17px;line-height:1.85;margin:0}
+.ec-hero-actions{display:flex;flex-wrap:wrap;gap:13px;margin-top:26px}
+.ec-hero-cta,.ec-hero-secondary{border-radius:3px;font-weight:800;padding:13px 22px;font-size:15px;min-height:47px}
+.ec-hero-cta{color:#264c3d;background:#ffda64;border:1px solid #ffe08b}
+.ec-hero-cta:hover{background:#ffea9d}
+.ec-hero-secondary{color:#fff;background:transparent;border:1px solid #d6efe4}
+.ec-hero-secondary:hover{background:#ffffff24}
+.ec-hero-pagination{position:absolute;bottom:21px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
+.ec-dot{width:13px;height:13px;border:2px solid #f9edc2;border-radius:50%;background:transparent;padding:0}
+.ec-dot.active{background:#ffda64;border-color:#ffda64}
+.ec-hero-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);border:1px solid #ffffff70;border-radius:50%;color:#fff;background:#165c4c4d;width:39px;height:39px;font-size:29px;line-height:1}
+.ec-hero-arrow.prev{left:13px}.ec-hero-arrow.next{right:13px}
+.ec-hero-arrow:hover{background:#ffffff2e}
+.search-banner{margin:0 -22px 35px;padding:22px 30px;background:#f7d578;color:#374936;border-radius:0;box-shadow:none}
+.search-banner b{font-size:20px}
+.search-banner .search-action{background:#198a70!important;color:#fff!important;border-radius:3px}
+.search-text{color:#5b6d55}
+.search-icon{border-radius:50%;background:#fff6d3;color:#317960}
+.section-title{margin-top:44px;margin-bottom:23px}
+.section-title h2{color:#246e58;font-size:29px}
+.section-overline{color:#c37837;font-weight:800;letter-spacing:1.6px;font-size:11px}
+.section-title.centered{margin-top:37px}
+.feature-grid{margin-bottom:38px}
+.feature-card{border:1px solid #ecede7;border-top:4px solid #2aaf8b;box-shadow:0 4px 23px #2864470d;text-align:center;padding:31px 24px;border-radius:2px;transition:transform .2s,box-shadow .2s}
+.feature-card:hover{transform:translateY(-4px);box-shadow:0 14px 25px #28644720}
+.feature-icon{margin:3px auto 13px;width:73px;height:73px;display:grid;place-items:center;border-radius:50%;background:#e5f7ee;color:#249478;font-size:28px}
+.feature-card h3{color:#26785f}
+.feature-number{color:#f3e9ce}
+.text-link,.course-label,.news-date,.kicker{color:#bc7342}
+.course-highlight-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+.course-card{border:1px solid #e8ebe4;border-radius:3px;box-shadow:0 6px 22px #174e350e;overflow:hidden}
+.course-image{height:156px!important;border-radius:0!important}
+.course-image.theme-0{background:linear-gradient(145deg,#3ba98d,#90ceb8)!important}
+.course-image.theme-1{background:linear-gradient(145deg,#d07a50,#f0c07a)!important}
+.course-image.theme-2{background:linear-gradient(145deg,#68ab75,#b0d7a2)!important}
+.course-image.theme-3{background:linear-gradient(145deg,#e3ad59,#edce90)!important}
+.course-card .course-body h3{color:#286b57}
+.course-card .bottom .btn{background:#269071!important;color:#fff!important;border-color:#269071!important}
+.registration-callout{background:linear-gradient(100deg,#278d72,#48ae89);border-radius:2px}
+.registration-callout .section-overline{color:#ffdd8b}
+.news-item{border-bottom:3px solid #f0c46c;background:#fffdf7}
+.page-head{margin-top:28px;background:#ecf8f2;border-left-color:#50a784}
+.page-head h1{color:#236b54}
+.card,.panel{border-color:#e5eae2}
+.cal-panel .cal-heading h2,.cal-list-title h2{color:#26765b}
+.cal-day.selected{outline:2px solid #ecaf46}
+.cal-tag.open{background:#e4f8e9;color:#267556}
+.cal-tag.end{background:#fff0dc;color:#a05e33}
+footer{background:#267a62;color:#f4fff9}
+footer .legal{border-color:#ffffff35;color:#e4f5ed}
+footer .footer-grid button{color:#ffe69a}
+@media(max-width:1120px){.ec-hero{margin:0 -22px;padding:30px 52px}.ec-slide-copy h1{font-size:40px}.ec-art-circle{width:300px;height:300px}.ec-slide-art{min-height:350px}}
+@media(max-width:760px){.ec-hero{margin:0 -22px;padding:28px 36px 48px}.ec-slide{display:flex;flex-direction:column;gap:0}.ec-slide-art{min-height:260px;width:100%;order:0}.ec-art-circle{width:235px;height:235px}.ec-art-stamp{width:70px;height:70px;font-size:14px;right:24%;bottom:6%}.ec-slide-copy{width:100%;text-align:center;padding:15px 0 40px}.ec-slide-copy h1{font-size:35px;margin:12px 0}.ec-slide-copy p{font-size:15px}.ec-hero-actions{justify-content:center}.ec-hero-arrow{top:32%}.course-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.brand strong{font-size:16px}.brand-logo{width:50px;height:50px;flex-basis:50px}.ec-hero{margin:0 -15px;padding:25px 24px 46px}.ec-slide-copy h1{font-size:30px}.ec-art-circle{width:215px;height:215px}.ec-slide-art{min-height:245px}.ec-art-stamp{right:3%}.ec-hero-arrow{width:30px;height:30px;font-size:22px}.ec-hero-arrow.prev{left:4px}.ec-hero-arrow.next{right:4px}.course-highlight-grid{grid-template-columns:1fr}.search-banner{margin:0 -15px 25px}.menu button{padding:11px 9px}}
+@media(prefers-reduced-motion:reduce){.feature-card{transition:none}}
+
+/* 文件下載：桌機多欄／手機單欄，維持鍵盤焦點可見 */
+.download-library{max-width:1100px;margin:0 auto}
+.download-search{display:grid;grid-template-columns:minmax(220px,2fr) minmax(160px,1fr) auto;gap:14px;align-items:end;margin-bottom:20px}
+.download-search label{display:grid;gap:7px;font-weight:600;color:#225c4b}
+.download-search input,.download-search select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #a6b9b2;border-radius:5px;background:#fff;color:#19382e;font:inherit}
+.download-search .actions{display:flex;gap:8px;flex-wrap:wrap}
+.download-result{display:grid;gap:12px;margin-top:18px}
+.download-card{display:flex;gap:16px;align-items:center;border:1px solid #d4ded8;background:#fff;border-radius:9px;padding:18px}
+.download-card .download-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#ebf5ef;color:#226e58;font-size:24px}
+.download-card .download-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.download-card h2{font-size:1.1rem;margin:0 0 7px;color:#205e4b}
+.download-card p{margin:0 0 5px}
+.download-card small{color:#5c7068}
+.download-search :focus-visible,.download-card a:focus-visible{outline:3px solid #c97900;outline-offset:3px}
+@media(max-width:820px){.download-search{grid-template-columns:1fr}.download-card{flex-wrap:wrap}.download-card .btn{width:100%;text-align:center}}
+
+/* 2026-11 前台體驗：會員狀態與登出按鈕統一置於主頁首 */
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.header-welcome{color:#175d4d;font-weight:700;white-space:nowrap;font-size:14px;line-height:1.4}
+.header-welcome.hidden{display:none!important}
+.header-actions .btn{white-space:nowrap}
+@media(max-width:760px){.header-actions{gap:8px}.header-welcome{font-size:13px}.header-actions .btn{min-height:44px}}
+
+
+/* 2026-11-19 行事曆控制項修復：對應 app.js 的 cal-date-button / cal-event-name。
+   舊版 site.css 將 cal-day 視為按鈕；新版改為外層 div + 內層 button，
+   因此需要對新版 button 明確重設瀏覽器預設外觀。 */
+.cal-grid { grid-template-columns:repeat(7,minmax(0,1fr)); align-items:stretch; }
+.cal-grid .cal-cell { box-sizing:border-box; min-width:0; min-height:88px; }
+.cal-grid .cal-cell.cal-day {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+  gap:4px; padding:6px 5px; overflow:hidden; min-width:0;
+  border:1px solid #dfe6dd; border-radius:9px; background:#fffefa;
+}
+.cal-grid .cal-cell.cal-day.selected {border:2px solid #d97730; padding:5px 4px; background:#fff2dc; outline:none; box-shadow:0 0 0 2px #f4ddb9;}
+.cal-grid .cal-cell.cal-day.has-event {background:#f8fcf8;}
+.cal-grid .cal-cell.cal-day.demo-event-day {border-color:#bbdac7;}
+.cal-grid .cal-cell.cal-day:hover {background:#fff8e9;}
+.cal-grid .cal-date-button {
+  -webkit-appearance:none; appearance:none; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; align-self:stretch;
+  width:100%; min-width:0; min-height:32px; flex:0 0 auto;
+  padding:1px 2px; margin:0; border:0; border-radius:6px;
+  background:transparent; box-shadow:none; color:#244d3b;
+  font:inherit; font-size:14px; line-height:1.25; cursor:pointer;
+}
+.cal-grid .cal-date-button:hover {background:#eef5eb;}
+.cal-grid .cal-date-button:focus-visible,
+.cal-grid .cal-event-name:focus-visible {outline:3px solid #a95c05!important; outline-offset:1px!important; z-index:1;}
+.cal-grid .cal-date-button .cal-number {
+  display:grid; place-items:center; width:27px; height:27px;
+  min-height:27px; line-height:1; font-size:14px; font-weight:700;
+  border:0; background:transparent; color:inherit;
+}
+.cal-grid .cal-day.today .cal-date-button .cal-number {
+  width:27px; height:27px; border-radius:50%; background:#276f55; color:#fff;
+}
+.cal-grid .cal-date-button .cal-tag {
+  font-size:11px; padding:2px 5px; border-radius:4px; line-height:1.2;
+  margin-top:2px; max-width:100%; overflow:hidden; text-overflow:ellipsis;
+}
+.cal-grid .cal-event-name {
+  -webkit-appearance:none; appearance:none;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+  width:100%; min-width:0; max-width:100%; min-height:34px; height:auto;
+  padding:5px 4px; margin:0; border:1px solid #b7d9be; border-radius:5px;
+  background:#e6f5e9; color:#155b43; font:inherit; font-size:12px;
+  font-weight:650; line-height:1.35; text-align:left; cursor:pointer;
+  overflow:hidden; overflow-wrap:anywhere; word-break:break-word;
+  box-shadow:none; white-space:normal;
+}
+.cal-grid .cal-event-name:hover {border-color:#3a8966; background:#d7efdd;}
+.cal-grid .cal-cell.cal-spacer {background:transparent; border:0; min-height:0;}
+@media (max-width:900px) {
+  .cal-grid .cal-cell {min-height:82px;}
+  .cal-grid .cal-cell.cal-day {padding:5px 3px;}
+  .cal-grid .cal-event-name {font-size:11px; padding:3px; -webkit-line-clamp:2;}
+}
+@media (max-width:520px) {
+  .cal-grid {gap:3px;}
+  .cal-grid .cal-cell {min-height:69px;}
+  .cal-grid .cal-cell.cal-day {padding:3px 2px; gap:2px;}
+  .cal-grid .cal-cell.cal-day.selected {padding:2px 1px;}
+  .cal-grid .cal-date-button {min-height:29px; padding:0;}
+  .cal-grid .cal-date-button .cal-number {width:26px; height:26px; min-height:26px; font-size:12px;}
+  .cal-grid .cal-event-name {font-size:10px; line-height:1.25; padding:2px; min-height:26px; -webkit-line-clamp:2;}
+  .cal-grid .cal-date-button .cal-tag {font-size:10px; padding:1px;}
+}

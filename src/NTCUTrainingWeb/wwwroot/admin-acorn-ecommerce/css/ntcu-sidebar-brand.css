@@ -1,0 +1,336 @@
+/* NTCU Acorn sidebar branding only; preserve template navigation and dashboard. */
+#nav .ntcu-brand-block {display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;width:100%;padding:0 12px;margin-bottom:10px;}
+#nav .ntcu-brand-logo {display:block;width:72px;height:72px;max-width:100%;object-fit:contain;}
+#nav .ntcu-brand-title {display:block;width:100%;color:#fff;font-size:11px;line-height:1.45;font-weight:600;letter-spacing:0;overflow-wrap:anywhere;}
+#nav .ntcu-brand-block a {display:flex;flex-direction:column;align-items:center;text-decoration:none;width:100%;}
+#nav .ntcu-brand-block a:hover .ntcu-brand-title{text-decoration:underline;}
+#nav .user-container .user .name {font-size:13px;line-height:1.5;font-weight:600;color:#fff;}
+#nav .user-container .user {min-height:30px;display:flex;justify-content:center;align-items:center;}
+#nav .user-container {margin-top:3px;margin-bottom:10px;}
+@media(max-width:767px){#nav .ntcu-brand-logo{width:58px;height:58px;}#nav .ntcu-brand-title{font-size:10px;}}
+
+
+/* 2026-11-23: sidebar expanded shows subtitle; collapsed/unpinned hides subtitle */
+html[data-placement=vertical] #nav .ntcu-brand-title {
+  display:block;
+  visibility:visible;
+  opacity:1;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-brand-title,
+html[data-placement=vertical][data-dimension=mobile] #nav .ntcu-brand-title {
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-brand-block {
+  padding-left:0;
+  padding-right:0;
+}
+
+
+/* White monochrome line emblem: compact in both sidebar states. */
+#nav .ntcu-brand-block .ntcu-brand-logo {
+  width: 54px !important;
+  height: 54px !important;
+  min-height: 0 !important;
+  max-width: 54px !important;
+  object-fit: contain !important;
+  filter: brightness(0) invert(1);
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-brand-block .ntcu-brand-logo {
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+}
+@media (max-width: 767px) {
+  #nav .ntcu-brand-block .ntcu-brand-logo {
+    width: 44px !important;
+    height: 44px !important;
+    max-width: 44px !important;
+  }
+}
+
+/* V9: requested slight logo enlargement */
+#nav .ntcu-brand-block .ntcu-brand-logo {
+  width: 64px !important; height:64px !important; max-width:64px !important;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-brand-block .ntcu-brand-logo {
+  width: 32px !important; height: 32px !important; max-width:32px !important;
+}
+/* V9: original four Acorn tools moved after the menu, anchored at sidebar bottom */
+html[data-placement=vertical] #nav .nav-content {min-height: 100%;}
+html[data-placement=vertical] #nav .ntcu-bottom-tools {
+  order: 99; flex:0 0 auto; align-self:stretch;
+  display:flex !important; justify-content:center; align-items:center;
+  flex-wrap:nowrap; gap: 2px;
+  margin: auto 12px 12px !important;
+  padding: 10px 2px 6px !important;
+  border-top:1px solid rgba(255,255,255,.24);
+  visibility:visible !important; opacity:1 !important;
+}
+html[data-placement=vertical] #nav .ntcu-bottom-tools > li {margin:0 !important; flex:0 0 auto;}
+html[data-placement=vertical] #nav .ntcu-bottom-tools > li > a {
+  display:flex; align-items:center; justify-content:center;
+  min-width:36px; min-height:40px; border-radius:8px;
+}
+html[data-placement=vertical] #nav .ntcu-bottom-tools > li > a:focus-visible {outline:2px solid #fff;outline-offset:1px;}
+html[data-placement=vertical] #nav .ntcu-bottom-tools > li > a:hover {background:rgba(255,255,255,.12);}
+/* Collapsed sidebar has insufficient width for a four-icon row: use 2x2 grid. */
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-bottom-tools {
+  width:76px; max-width:76px; display:grid !important;
+  grid-template-columns:repeat(2, minmax(0,1fr)); justify-items:center;
+  margin: auto auto 10px !important; padding:8px 0 2px !important;
+  visibility:visible !important; opacity:1 !important;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-bottom-tools > li > a {min-width:34px;min-height:36px;}
+/* Acorn's original collapse rule hides .menu-icons; override it for the relocated tools. */
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) .nav-container .nav-content .ntcu-bottom-tools {
+  visibility:visible !important; opacity:1 !important;
+}
+/* Keep mobile menu's original responsive behaviour. */
+html[data-dimension=mobile] #nav .ntcu-bottom-tools {margin-bottom:12px !important;}
+
+/* V10: Logo stays at V9 size when expanded; no smaller logo. */
+html[data-placement=vertical] #nav .ntcu-brand-block .ntcu-brand-logo {width:64px !important;height:64px !important;max-width:64px !important;}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-brand-block .ntcu-brand-logo {width:32px !important;height:32px !important;max-width:32px !important;}
+/* V10: bottom account row, original dropdown remains attached to Vincent. */
+html[data-placement=vertical] #nav .nav-content {display:flex;flex-direction:column;min-height:100%;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer {
+ order:99; position:relative; flex:0 0 auto; width:calc(100% - 20px);
+ margin:auto 10px 10px; padding:9px 6px 0;
+ border-top:1px solid rgba(255,255,255,.3);
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-userbar {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user {display:flex !important; flex:1 1 auto; min-width:0; margin:0 !important; padding:0 !important;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user .user {
+ display:flex;justify-content:flex-start;align-items:center;min-height:40px;max-width:100%;
+ padding:4px 6px;gap:0;text-decoration:none;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user .name {font-size:13px !important; font-weight:600;color:#fff !important;line-height:1.4;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user img.profile {display:none !important;}
+html[data-placement=vertical] #nav .ntcu-tools-toggle {
+ display:flex;align-items:center;justify-content:center;width:36px;height:40px;
+ padding:0;border:0;background:transparent;color:white;border-radius:8px;cursor:pointer;
+}
+html[data-placement=vertical] #nav .ntcu-tools-toggle:hover {background:rgba(255,255,255,.12);}
+html[data-placement=vertical] #nav .ntcu-tools-toggle:focus-visible {outline:2px solid white;outline-offset:2px;}
+/* Tools pop above footer; hidden but accessible when focus/hover/toggle opens. */
+html[data-placement=vertical] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools {
+ position:absolute;left:0;right:0;bottom:100%;width:auto;min-height:54px;
+ display:flex !important;flex-wrap:nowrap;justify-content:space-evenly;align-items:center;
+ gap:0;margin:0 0 4px !important;padding:5px 4px !important;
+ border:1px solid rgba(255,255,255,.2);background:#149b63;
+ border-radius:8px;box-shadow:0 -4px 14px rgba(0,0,0,.09);
+ opacity:0 !important;visibility:hidden !important;pointer-events:none;
+ transform:translateY(6px);transition:opacity .12s ease,transform .12s ease;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer:hover > .ntcu-bottom-tools,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer:focus-within > .ntcu-bottom-tools,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer.ntcu-tools-open > .ntcu-bottom-tools {
+ opacity:1 !important;visibility:visible !important;pointer-events:auto;
+ transform:translateY(0);
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools > li {flex:0 1 auto;margin:0 !important;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools > li > a {min-width:36px;min-height:40px;}
+/* Collapsed: account text stays hidden, but utility toggler and popover are available. */
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer {
+ width:calc(var(--nav-size-slim) - 8px);max-width:calc(var(--nav-size-slim) - 8px);
+ padding:5px 0 0;margin:auto 4px 6px;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-userbar {justify-content:center;gap:0;}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer .ntcu-bottom-user {display:none !important;}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer > .ntcu-bottom-tools {
+ width:74px;left:50%;right:auto;transform:translate(-50%,6px);
+ display:grid !important;grid-template-columns:repeat(2,1fr);justify-items:center;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer:hover > .ntcu-bottom-tools,
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer:focus-within > .ntcu-bottom-tools,
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer.ntcu-tools-open > .ntcu-bottom-tools {transform:translate(-50%,0);}
+@media (prefers-reduced-motion:reduce){html[data-placement=vertical] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools {transition:none;}}
+
+/* NTCU_VINCENT_LEFT_V11_BEGIN */
+/* Use expanded sidebar only; maintain original collapsed layout and bottom tools behavior. */
+html[data-placement=vertical] #nav .ntcu-sidebar-footer {
+  padding-left: 0 !important;
+  padding-right: 6px !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-userbar {
+  justify-content: flex-start !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user {
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+  width: auto !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user > a.user {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: auto !important;
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user .name {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  text-align: left !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-tools-toggle {
+  flex: 0 0 36px;
+  margin-left: auto;
+}
+/* Keep V10 contracted/sidebar state unchanged. */
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* NTCU_VINCENT_LEFT_V11_END */
+
+/* NTCU_ACORN_FOOTER_V12_BEGIN */
+/* Only the administrator name is shown at rest; the unused gear button is removed. */
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-tools-toggle {
+  display:none !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-sidebar-userbar {
+  display:flex !important;
+  justify-content:flex-start !important;
+  min-height:42px;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user {
+  display:flex !important;
+  flex:1 1 auto !important;
+  justify-content:flex-start !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user > a.user {
+  display:flex !important;
+  justify-content:flex-start !important;
+  padding:8px 10px !important;
+  text-align:left !important;
+  min-height:42px !important;
+  width:100% !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user .name {
+  text-align:left !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+/* Remove stray profile/user glyph beside Vincent, keeping original account dropdown. */
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user > a.user > img,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user > a.user > svg,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user > a.user > i,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user > a.user::before {
+  display:none !important;
+}
+/* Reuse actual Acorn controls, displayed directly BELOW Vincent, not above him. */
+html[data-placement=vertical] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools {
+  position:static !important;
+  inset:auto !important;
+  transform:none !important;
+  order:2 !important;
+  display:none !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  justify-content:space-evenly !important;
+  align-items:center !important;
+  gap:0 !important;
+  width:100% !important;
+  min-height:48px !important;
+  max-width:100% !important;
+  margin:0 !important;
+  padding:4px 2px !important;
+  border:none !important;
+  border-top:1px solid rgba(255,255,255,.17) !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  background:transparent !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer:hover > .ntcu-bottom-tools,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer:focus-within > .ntcu-bottom-tools {
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+  transform:none !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools > li > a {
+  min-width:40px !important;
+  min-height:44px !important;
+}
+/* Contracted sidebar: no Vincent text and no toolbar until expanded. */
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer > .ntcu-bottom-tools,
+html[data-placement=vertical][data-dimension=mobile] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools {
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer .ntcu-bottom-user {
+  display:none !important;
+}
+/* NTCU_ACORN_FOOTER_V12_END */
+
+/* NTCU_BOTTOM_ACCOUNT_V13: anchor Vincent immediately above the fixed tools row. */
+html[data-placement=vertical] #nav .ntcu-sidebar-footer {
+  width:100% !important;
+  margin:auto 0 0 !important;
+  padding:0 !important;
+  border-top:0 !important;
+  flex-shrink:0 !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-sidebar-userbar {
+  min-height:48px !important;
+  height:48px !important;
+  padding:0 10px !important;
+  align-items:center !important;
+}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user > a.user {
+  min-height:42px !important;
+  padding:6px 0 !important;
+  align-items:center !important;
+}
+/* Keep the four existing Acorn actions in their bottom row, not hover-only. */
+html[data-placement=vertical] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer:hover > .ntcu-bottom-tools,
+html[data-placement=vertical] #nav .ntcu-sidebar-footer:focus-within > .ntcu-bottom-tools {
+  position:static !important;
+  display:flex !important;
+  min-height:68px !important;
+  height:68px !important;
+  margin:0 !important;
+  padding:6px 8px !important;
+  border-top:1px solid rgba(255,255,255,.22) !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+  transform:none !important;
+}
+/* Preserve the template's compact/mobile behaviour. */
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer,
+html[data-placement=vertical][data-dimension=mobile] #nav .ntcu-sidebar-footer {
+  width:100% !important;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer .ntcu-sidebar-userbar,
+html[data-placement=vertical][data-dimension=mobile] #nav .ntcu-sidebar-footer .ntcu-sidebar-userbar {
+  display:none !important;
+}
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #nav .ntcu-sidebar-footer > .ntcu-bottom-tools,
+html[data-placement=vertical][data-dimension=mobile] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools {
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}

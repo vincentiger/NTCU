@@ -1,0 +1,33 @@
+/* Video introduction metadata v4. Limited to the course popup. */
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-course-video-column {min-width:0;}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-course-information-heading {
+  font-size:clamp(1.15rem, 1.8vw, 1.5rem);
+  padding-bottom:12px; margin-bottom:20px;
+}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-video-metadata {
+  display:grid; gap:0; margin:0 0 20px;
+  border-bottom:1px solid #d6e2df;
+}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-video-metadata .ntcu-course-fact {
+  display:grid; grid-template-columns:7.5rem minmax(0, 1fr);
+  gap:10px; padding:8px 3px; line-height:1.55; align-items:start;
+  border-bottom:1px solid #edf1f1;
+}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-video-metadata .ntcu-course-fact:last-child {border-bottom:none;}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-video-metadata dt {color:#405a6c;font-weight:600;}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-video-metadata dd {margin:0;color:#173b59;overflow-wrap:anywhere;}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-metadata-note {
+  margin:0 0 22px; font-size:.8rem; line-height:1.65; color:#566b78;
+}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-course-intro {margin-top:4px;}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-player-actions-area .course-player-actions {width:min(260px, 100%);}
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-player-actions-area .course-player-actions > button,
+#coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-player-actions-area .ntcu-learning-time-details > summary {
+  width:100%; box-sizing:border-box; min-height:48px;
+}
+@media(max-width:600px) {
+  #coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-video-metadata .ntcu-course-fact {
+    grid-template-columns:6.5rem minmax(0,1fr); gap:8px;
+  }
+  #coursePlayerDialog.ntcu-video-metadata-v4 .ntcu-player-actions-area .course-player-actions {width:100%;}
+}

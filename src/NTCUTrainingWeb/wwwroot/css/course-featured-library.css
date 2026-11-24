@@ -1,0 +1,35 @@
+/* Featured course listing; scoped to avoid changing calendar and other pages. */
+#ntcu-featured-course-library{margin:28px 0 34px;color:#193449}
+.ntcu-featured-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:0 0 17px}
+.ntcu-featured-kicker{display:block;color:#61842b;font-size:12px;letter-spacing:.1em;font-weight:700;margin-bottom:7px}
+.ntcu-featured-head h2{font-size:28px;line-height:1.4;margin:0 0 8px;color:#173349}
+.ntcu-featured-head p,.ntcu-calendar-divider p{color:#526a7d;margin:0;font-size:14px;line-height:1.7}
+.ntcu-go-calendar{color:#245f61;text-underline-offset:4px;font-size:14px;white-space:nowrap}
+.ntcu-featured-tools{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:18px;padding:15px 18px;background:#f6f8f7;border:1px solid #e0e8e5;border-radius:10px}
+.ntcu-featured-tools label{display:flex;flex-direction:column;gap:5px;color:#273c4b;font-size:13px;font-weight:600}
+.ntcu-featured-search{flex:1 1 270px}.ntcu-featured-category{flex:0 1 205px}
+.ntcu-featured-tools input,.ntcu-featured-tools select{width:100%;min-height:44px;border:1px solid #aebfca;border-radius:5px;background:#fff;color:#193449;font:inherit;font-size:15px;padding:9px 12px}
+.ntcu-featured-count{font-size:13px;color:#516879;padding-bottom:12px}
+.ntcu-featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 18px}
+.ntcu-video-card{min-width:0}
+.ntcu-video-thumb{display:block;position:relative;width:100%;aspect-ratio:16/9;border:0;border-radius:11px;overflow:hidden;cursor:pointer;color:white;text-align:left;background:linear-gradient(130deg,var(--ntcu-dark),var(--ntcu-light));box-shadow:0 1px 5px rgba(22,46,62,.13)}
+.ntcu-video-thumb::after{content:"";position:absolute;right:-14%;top:-23%;width:76%;height:135%;border:30px solid rgba(255,255,255,.14);border-radius:50%}
+.ntcu-video-label{position:absolute;left:18px;top:17px;font-weight:700;font-size:17px;z-index:1;max-width:70%;text-shadow:0 1px 2px #0004}
+.ntcu-video-mark{position:absolute;right:18px;bottom:10px;font-size:60px;opacity:.36;line-height:1;z-index:1}
+.ntcu-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#101f29a8;font-size:20px;padding-left:3px;opacity:.88;z-index:2}
+.ntcu-video-thumb:hover .ntcu-video-play,.ntcu-video-thumb:focus-visible .ntcu-video-play{background:#141d27}
+.ntcu-video-detail{display:flex;gap:10px;padding-top:13px}
+.ntcu-video-avatar{display:grid;place-items:center;flex:0 0 36px;height:36px;background:#e6f0e7;border-radius:50%;color:#397b5c;font-weight:700}
+.ntcu-video-content{min-width:0;flex:1}
+.ntcu-video-content h3{font-size:17px;margin:0 0 5px;line-height:1.5;color:#122b3f}
+.ntcu-video-category{font-size:12px;color:#5b7280;margin:0 0 7px}
+.ntcu-video-desc{font-size:13px;color:#475f70;line-height:1.65;margin:0 0 10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ntcu-video-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ntcu-video-link{font:inherit;font-size:13px;background:transparent;color:#275a65;border:0;text-decoration:underline;text-underline-offset:4px;padding:8px 0;cursor:pointer}
+.ntcu-video-link.ntcu-video-main{color:#206e40;font-weight:700}
+.ntcu-calendar-divider{margin:32px 0 20px;padding:22px 0 0;border-top:1px solid #d6e0dd;scroll-margin-top:25px}
+.ntcu-calendar-divider h2{margin:0 0 5px;font-size:22px}
+.ntcu-featured-empty{grid-column:1/-1;padding:24px;background:#f8faf9;border-radius:8px}
+#ntcu-featured-course-library button:focus-visible,#ntcu-featured-course-library input:focus-visible,#ntcu-featured-course-library select:focus-visible,#ntcu-featured-course-library a:focus-visible{outline:3px solid #1667c1;outline-offset:3px}
+@media(max-width:950px){.ntcu-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.ntcu-featured-head{display:block}.ntcu-featured-head h2{font-size:24px}.ntcu-go-calendar{display:inline-block;margin-top:12px}.ntcu-featured-tools{padding:12px}.ntcu-featured-grid{grid-template-columns:1fr;gap:21px}.ntcu-video-thumb{aspect-ratio:16/9}.ntcu-featured-category{flex:1 1 190px}}

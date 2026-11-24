@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/App_Data/
+artifacts/
+.vs/
+*.user
+*.log
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Production.json
+*.pfx
+*.p12
+*.pem
+# UI backup files are deliberately retained as part of the exact baseline.

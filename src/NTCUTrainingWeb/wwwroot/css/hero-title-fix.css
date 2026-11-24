@@ -1,0 +1,16 @@
+/* 2026-11-20: 主視覺文字不使用裝飾外框；不影響鍵盤可操作元件的焦點樣式 */
+.ec-hero .ec-slide-copy h1,
+.ec-hero .ec-slide-copy h1 em,
+.ec-hero .ec-slide-copy h1 span {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  text-decoration: none !important;
+}
+.ec-hero .ec-slide-copy h1::before,
+.ec-hero .ec-slide-copy h1::after {
+  content: none !important;
+  display: none !important;
+}
+/* 不修改輪播箭頭、選課行事曆的可見鍵盤焦點 */
