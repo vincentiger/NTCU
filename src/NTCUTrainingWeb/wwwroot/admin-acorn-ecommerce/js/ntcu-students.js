@@ -37,12 +37,11 @@ function mount(content,{api,esc,message,dialog,closeDialog,can}){
   $('#students-summary').innerHTML=esc(`共 ${list.length} 位`+(rows.length>=500?'（僅顯示最近註冊的 500 位，請用搜尋縮小範圍）':''))+
    (pending?`　<a href="#roles">${pending} 位待核可，前往「角色與稽核」審核</a>`:'');
   if(!list.length){$('#students-list').innerHTML='<p class="text-muted mb-0">沒有符合條件的學員。</p>';return;}
-  $('#students-list').innerHTML=`<div class="table-responsive"><table class="table align-middle"><thead><tr><th>姓名</th><th>授權狀態</th><th>Email</th><th>縣市／服務單位</th><th>教師類別</th><th class="text-center">選課</th><th class="text-center">已完成</th><th>註冊日期</th><th class="text-end">操作</th></tr></thead><tbody>${list.map(r=>`<tr>
+  $('#students-list').innerHTML=`<div class="table-responsive"><table class="table align-middle"><thead><tr><th>姓名</th><th>授權狀態</th><th>Email</th><th>縣市／服務單位</th><th class="text-center">選課</th><th class="text-center">已完成</th><th>註冊日期</th><th class="text-end">操作</th></tr></thead><tbody>${list.map(r=>`<tr>
    <td>${esc(r.name)}${r.adminAccount?' <span class="badge bg-outline-secondary">後台帳號</span>':''}</td>
    <td>${r.adminAccount?'—':statusBadge(r.learnerStatus,esc)}${!r.adminAccount&&r.learnerStatusReason&&r.learnerStatus!=='Approved'?`<div><small class="text-muted">${esc(r.learnerStatusReason)}</small></div>`:''}</td>
    <td>${esc(r.email)}${r.emailVerified?'':' <span class="badge bg-outline-warning">未驗證</span>'}</td>
    <td>${esc(r.county)}${r.county&&r.organization?'／':''}${esc(r.organization)}</td>
-   <td>${esc(r.teacherCategory)||'—'}</td>
    <td class="text-center">${r.enrolled}</td><td class="text-center">${r.completed}</td>
    <td>${fmtDate(r.registeredUtc)}</td>
    <td class="text-end text-nowrap"><button type="button" class="btn btn-sm btn-outline-primary" data-student="${r.id}">學習紀錄</button>${canManage&&!r.adminAccount&&r.learnerStatus==='Approved'?` <button type="button" class="btn btn-sm btn-outline-danger" data-suspend="${r.id}">停權</button>`:''}${canManage&&!r.adminAccount&&r.learnerStatus==='Suspended'?` <button type="button" class="btn btn-sm btn-outline-success" data-restore="${r.id}">復權</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;

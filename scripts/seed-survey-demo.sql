@@ -14,14 +14,14 @@ IF @shared IS NULL THROW 50002, 'Shared question set missing; open the admin sur
 -- 1) 展示學員
 DECLARE @names TABLE(n int PRIMARY KEY, Name nvarchar(40), Org nvarchar(80), County nvarchar(20));
 INSERT @names VALUES
- (1,N'展示學員 王怡君',N'臺中市立大德國小',N'臺中市'),(2,N'展示學員 林志明',N'南投縣仁愛國中',N'南投縣'),
- (3,N'展示學員 陳美玲',N'花蓮縣秀林國小',N'花蓮縣'),(4,N'展示學員 張家豪',N'臺東縣太麻里國小',N'臺東縣'),
- (5,N'展示學員 李佩珊',N'屏東縣來義高中',N'屏東縣'),(6,N'展示學員 黃柏翰',N'新竹縣尖石國中',N'新竹縣'),
- (7,N'展示學員 吳雅婷',N'高雄市那瑪夏國中',N'高雄市'),(8,N'展示學員 劉建宏',N'宜蘭縣南澳國小',N'宜蘭縣'),
- (9,N'展示學員 蔡宜蓁',N'苗栗縣泰安國中',N'苗栗縣'),(10,N'展示學員 楊承恩',N'桃園市復興國小',N'桃園市'),
- (11,N'展示學員 許淑芬',N'嘉義縣阿里山國中小',N'嘉義縣'),(12,N'展示學員 鄭宇翔',N'臺北市立南港高中',N'臺北市'),
- (13,N'展示學員 謝欣怡',N'新北市烏來國中小',N'新北市'),(14,N'展示學員 洪子軒',N'臺中市和平國小',N'臺中市'),
- (15,N'展示學員 曾雅雯',N'花蓮縣光復國中',N'花蓮縣');
+ (1,N'王怡君',N'臺中市立大德國小',N'臺中市'),(2,N'林志明',N'南投縣仁愛國中',N'南投縣'),
+ (3,N'陳美玲',N'花蓮縣秀林國小',N'花蓮縣'),(4,N'張家豪',N'臺東縣太麻里國小',N'臺東縣'),
+ (5,N'李佩珊',N'屏東縣來義高中',N'屏東縣'),(6,N'黃柏翰',N'新竹縣尖石國中',N'新竹縣'),
+ (7,N'吳雅婷',N'高雄市那瑪夏國中',N'高雄市'),(8,N'劉建宏',N'宜蘭縣南澳國小',N'宜蘭縣'),
+ (9,N'蔡宜蓁',N'苗栗縣泰安國中',N'苗栗縣'),(10,N'楊承恩',N'桃園市復興國小',N'桃園市'),
+ (11,N'許淑芬',N'嘉義縣阿里山國中小',N'嘉義縣'),(12,N'鄭宇翔',N'臺北市立南港高中',N'臺北市'),
+ (13,N'謝欣怡',N'新北市烏來國中小',N'新北市'),(14,N'洪子軒',N'臺中市和平國小',N'臺中市'),
+ (15,N'曾雅雯',N'花蓮縣光復國中',N'花蓮縣');
 INSERT Members(Name,Email,PasswordHash,CitizenIdEncrypted,County,Organization,TeacherCategory,RegisteredUtc,EmailVerified)
 SELECT Name,CONCAT('survey-demo-',RIGHT(CONCAT('0',n),2),'@demo.invalid'),N'DEMO-NO-LOGIN',N'',County,Org,N'展示資料',DATEADD(day,-30,SYSUTCDATETIME()),0
 FROM @names x WHERE NOT EXISTS(SELECT 1 FROM Members m WHERE m.Email=CONCAT('survey-demo-',RIGHT(CONCAT('0',x.n),2),'@demo.invalid'));
