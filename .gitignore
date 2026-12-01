@@ -14,3 +14,10 @@ appsettings.Production.json
 *.p12
 *.pem
 # UI backup files are deliberately retained as part of the exact baseline.
+var/
+.config/*.local.json
+**/node_modules/
+
+# 本機資料庫備份與原始影片素材，不進版控。
+ntcu_db
+/videos/

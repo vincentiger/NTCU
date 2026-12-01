@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平台製作方式與技術架構｜NTCU LMS</title>
+<style>
+:root{--green:#16734e;--ink:#203b35;--muted:#61746d;--line:#dce7df}*{box-sizing:border-box}body{margin:0;font:16px/1.85 system-ui,"Microsoft JhengHei",sans-serif;color:var(--ink);background:#f4f7f3}main{max-width:1120px;margin:auto;padding:48px 32px 64px}.eyebrow{font-size:12px;letter-spacing:3px;color:var(--green);font-weight:700}h1{font-size:clamp(30px,5vw,52px);line-height:1.25;margin:14px 0 20px}h2{font-size:27px;margin:0 0 18px}h3{font-size:19px;margin:0 0 8px}p{margin:0 0 14px}.intro{max-width:790px;color:var(--muted);font-size:18px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 35px}.chips span{border:1px solid #bad3c4;background:white;padding:5px 13px;border-radius:25px;font-size:13px}section{margin-top:40px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:23px}.num{font-weight:800;color:var(--green);font-size:13px;letter-spacing:2px;margin-bottom:12px}.card p{font-size:15px;color:var(--muted);margin-bottom:0}.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.layer{display:flex;gap:16px;padding:20px;background:white;border:1px solid var(--line);border-radius:12px}.badge{flex:0 0 42px;height:42px;background:#e5f1e7;color:var(--green);border-radius:10px;text-align:center;line-height:42px;font-weight:800}.layer h3{font-size:17px}.layer p{color:var(--muted);font-size:14px;margin:0}.flow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#173f32;border-radius:16px;padding:26px;color:white}.flow span{padding:8px 12px;border:1px solid #ffffff40;border-radius:8px}.flow b{color:#a6cf84}.note{padding:22px 25px;border-left:4px solid #83b74b;background:#eaf1e4;margin-top:18px;border-radius:0 12px 12px 0}.note p:last-child{margin-bottom:0}ul{padding-left:22px;margin:8px 0}li{margin:7px 0}.foot{border-top:1px solid var(--line);margin-top:38px;padding-top:20px;font-size:13px;color:var(--muted)}@media(max-width:760px){main{padding:28px 20px}.grid,.layers{grid-template-columns:1fr}.flow{padding:20px}section{margin-top:30px}}@media print{body{background:white}main{padding:0}.card,.layer{break-inside:avoid}.flow{background:white;color:black}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">NTCU LMS · TECHNOLOGY OVERVIEW</div><h1>從課程管理<br>到安全的數位學習</h1><p class="intro">原住民族教育師資線上研習課程平台，以 C# 與 ASP.NET Core 建構核心服務，搭配獨立媒體服務及背景工作，串接前台學習、後台管理與資料紀錄。</p><div class="chips"><span>C# · .NET 10</span><span>ASP.NET Core</span><span>SQL Server · EF Core</span><span>HTML / CSS / JavaScript</span><span>FFmpeg · HLS</span></div></header>
+<section aria-labelledby="build"><h2 id="build">前台與後台如何製作？</h2><div class="grid">
+<article class="card"><div class="num">01 / FRONTEND</div><h3>前台：教師學習介面</h3><p>以 HTML5、CSS3 與 JavaScript 製作響應式頁面，沿用既有視覺版型。透過 Fetch 呼叫 API，呈現登入、選課、影片學習、測驗與學習成果。影片使用 HTML5 Video，HLS 播放依瀏覽器支援採原生播放器或 hls.js。</p></article>
+<article class="card"><div class="num">02 / ADMIN</div><h3>後台：課程管理介面</h3><p>沿用 Acorn 管理版型及 Bootstrap 樣式，搭配 JavaScript 實作課程、章節、共用影片與分類等管理功能。操作通知使用 Sonner，透過局部 React 元件整合；整個網站並非全面改寫成 React。</p></article>
+<article class="card"><div class="num">03 / BACKEND</div><h3>後端：C# 業務服務</h3><p>核心採 C#、.NET 10 與 ASP.NET Core Minimal API。EF Core 負責資料存取，SQL Server 保存帳號、課程、關聯、進度與紀錄。SQLite 用於部分測試環境；原始影片與串流檔案存放於受控檔案儲存區。</p></article>
+</div></section>
+<section aria-labelledby="six"><h2 id="six">六層架構：依責任分工</h2><div class="layers">
+<article class="layer"><span class="badge">L1</span><div><h3>操作介面層</h3><p>前台與後台畫面、表單、課程卡片及播放器，負責使用者操作與資料呈現。</p></div></article>
+<article class="layer"><span class="badge">L2</span><div><h3>應用服務層</h3><p>Web API 處理登入、課程規則、選課、影片授權、測驗與流程協調。</p></div></article>
+<article class="layer"><span class="badge">L3</span><div><h3>資料儲存層</h3><p>EF Core 與 SQL Server 保存業務資料；課程可關聯多支影片，同一支教材也能跨課程共用。</p></div></article>
+<article class="layer"><span class="badge">L4</span><div><h3>媒體服務層</h3><p>MediaHost 驗證播放授權，提供 HLS 播放清單與影片切片；課程影片不以公開原檔網址直接暴露。</p></div></article>
+<article class="layer"><span class="badge">L5</span><div><h3>背景作業層</h3><p>Worker 從工作佇列取得影片處理任務，呼叫 FFmpeg 驗證、封裝或執行必要轉碼。</p></div></article>
+<article class="layer"><span class="badge">L6</span><div><h3>權限與治理層</h3><p>跨服務執行權限檢查、操作留痕、工作租約及版本安全檢查，支援追蹤與維運。</p></div></article>
+</div><div class="note">六層是責任分類，由 <strong>Web、MediaHost、Worker 三個獨立程序</strong>共同實現，不是六台主機或六條固定執行緒。資料庫另由 SQL Server 服務執行。</div></section>
+<section aria-labelledby="media"><h2 id="media">影片從上傳到播放</h2><div class="flow" aria-label="影片處理流程"><span>分段上傳</span><b>→</b><span>校驗與合併</span><b>→</b><span>檢查影音格式</span><b>→</b><span>HLS 封裝／必要轉碼</span><b>→</b><span>授權播放</span></div><div class="grid" style="margin-top:16px">
+<article class="card"><h3>大檔分段與續傳</h3><p>檔案分段傳送並校驗 SHA-256，可從已完成的分段接續上傳。上傳分段與播放用的 HLS 切片，是兩個不同階段。</p></article>
+<article class="card"><h3>優先保留原解析度</h3><p>相容的 H.264 影像搭配 AAC 或無音軌時，優先使用 Stream Copy 封裝；不再固定額外產出 360p、720p。不相容的影音格式才進行必要轉碼；轉碼不等於完全無損。</p></article>
+<article class="card"><h3>工作與播放分離</h3><p>Worker 處理影片，MediaHost 專責授權傳輸，Web 處理互動與紀錄。這讓耗時影片工作不必占住同一個網頁請求。現行課程流程待 HLS 準備完成後才開放播放。</p></article>
+</div></section>
+<section aria-labelledby="security"><h2 id="security">重點技術與保護機制</h2><div class="grid">
+<article class="card"><h3>帳號與資料安全</h3><p>密碼使用加鹽 PBKDF2-SHA256 雜湊，不保存明文。EF Core 的一般 LINQ 查詢使用參數化 SQL；搭配伺服器端權限判斷、HttpOnly 登入 Cookie 與 CSRF 驗證。寄信服務整合 Resend API，需完成發信設定才可寄送。</p></article>
+<article class="card"><h3>學習紀錄與版本</h3><p>播放心跳回報播放狀態與位置，由伺服器依規則累計有效學習時間；下載量不直接視為觀看時數。測驗與學習規則保留版本或快照，避免管理異動直接改寫既有作答依據。</p></article>
+<article class="card"><h3>部署與驗證</h3><p>ASP.NET Core 以 Kestrel 執行，可由 IIS 對外提供網站入口。程式在開發環境修改及測試後再更新部署；後端使用 xUnit 與 WebApplicationFactory，前端使用 Node.js 與 jsdom 驗證主要流程。</p></article>
+</div></section>
+
+<section aria-labelledby="threads-overview"><h2 id="threads-overview">單機 24 Threads：互動式資源分工示意</h2><p>切換下方情境，了解網站、媒體傳輸、背景工作與資料庫如何共享運算資源。這是架構模擬，並非目前主機的即時監控。</p><p><a href="lms-24threads.html" target="_blank" rel="noopener">另開完整互動圖 ↗</a></p><iframe id="threadsArchitecture" title="24 個邏輯處理器的服務分工與四種情境模擬" src="lms-24threads.html" style="width:100%;height:1150px;border:1px solid #dce7df;border-radius:16px;background:#edf2ef"></iframe></section>
+<footer class="foot">技術介紹依目前專案程式整理 · 2026 年 11 月 30 日。實際功能與部署版本以驗收結果為準。本頁不包含資料庫連線、金鑰或內部主機資訊。</footer>
+</main><script>
+window.addEventListener('message',event=>{const frame=document.getElementById('threadsArchitecture');if(event.origin!==location.origin||event.source!==frame?.contentWindow||event.data?.type!=='ntcu-threads-height')return;const height=Number(event.data.height);if(Number.isFinite(height)&&height>100&&height<10000)frame.style.height=Math.ceil(height+4)+'px';});
+</script></body></html>

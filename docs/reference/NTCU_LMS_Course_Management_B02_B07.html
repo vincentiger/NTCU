@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>課程管理後台（B02–B07 整合版）｜原住民族教育師資線上研習課程網站</title>
+  <style>
+    :root {
+      --bg-body: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-sidebar: #1e2538;
+      --bg-sidebar-hover: #29334d;
+      --bg-sidebar-active: #2563eb;
+      --text-main: #1f2937;
+      --text-muted: #64748b;
+      --text-light: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* 側欄 (Acorn 風格) */
+    .sidebar {
+      width: 252px;
+      background: var(--bg-sidebar);
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.45; }
+    .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+
+    .nav-label {
+      font-size: 11px;
+      color: #64748b;
+      padding: 16px 18px 6px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      margin: 3px 10px;
+      border-radius: 9px;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: 0.15s;
+      border: none;
+      background: transparent;
+      width: calc(100% - 20px);
+      text-align: left;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .nav-item:hover { background: var(--bg-sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--bg-sidebar-active); color: #fff; font-weight: 700; }
+    .nav-tag {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    /* 主區域 */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-title { margin: 0; font-size: 18px; font-weight: 700; }
+
+    .mobile-menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 7px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .course-select-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .course-select-box select {
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+      font-size: 13.5px;
+      max-width: 340px;
+    }
+
+    .content {
+      padding: 20px 24px 44px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .module-view { display: none; }
+    .module-view.active { display: block; }
+
+    /* 卡片與排版 */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .card-desc { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .kpi-note { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    /* 表單元素 */
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .req::after { content: " *"; color: #dc2626; }
+
+    .control, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-main);
+    }
+    .control:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .textarea { min-height: 82px; resize: vertical; }
+    .field-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .inline-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13.5px; }
+
+    .sub-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* 按鈕 */
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-warning { background: var(--warning-bg); border-color: #fde68a; color: var(--warning); }
+    .btn-danger-soft { background: var(--danger-bg); border-color: #fecaca; color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+    .btn-icon { padding: 4px 8px; font-size: 12px; }
+
+    /* Switch 開關 */
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch { position: relative; width: 38px; height: 20px; display: inline-block; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #cbd5e1; border-radius: 999px; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute;
+      width: 14px; height: 14px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    /* 標籤與提示條 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-on { background: var(--success-bg); color: var(--success); }
+    .badge-off { background: var(--warning-bg); color: var(--warning); }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .alert-bar {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .alert-warn { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .alert-info { background: var(--primary-soft); color: #1e40af; border: 1px solid #bfdbfe; }
+
+    /* B02 封面預覽 */
+    .cover-preview-box {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .cover-thumb {
+      width: 148px;
+      height: 84px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    /* B03-05 章節卡片 */
+    .chapter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .chapter-card.inactive { opacity: 0.78; background: #fafafa; }
+
+    .chapter-header {
+      padding: 13px 18px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid transparent;
+    }
+    .chapter-card.expanded .chapter-header { border-bottom-color: var(--border); }
+
+    .chapter-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 260px; }
+    .sort-controls { display: flex; flex-direction: column; gap: 3px; }
+    .expand-toggle {
+      background: #fff;
+      border: 1px solid var(--border);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .chapter-name { font-size: 15px; font-weight: 700; cursor: pointer; }
+    .chapter-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+    .chapter-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .chapter-body { display: none; padding: 16px 18px; background: #fff; }
+    .chapter-card.expanded .chapter-body { display: block; }
+
+    .video-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .video-row:last-child { margin-bottom: 0; }
+    .video-meta { flex: 1; min-width: 260px; }
+    .video-title { font-weight: 700; font-size: 14px; }
+    .video-link { font-size: 12.5px; color: var(--primary); margin-top: 4px; word-break: break-all; }
+    .video-summary { font-size: 13px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
+    .video-submeta { font-size: 12px; color: #64748b; margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .video-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    .empty-state {
+      background: #fff;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { background: var(--bg-subtle); font-weight: 700; font-size: 12.5px; color: #334155; white-space: nowrap; }
+    tr:hover td { background: #fcfdff; }
+
+    .progress-bar {
+      width: 100px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); }
+    .progress-fill.done { background: var(--success); }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-bar .control, .filter-bar .select { width: auto; min-width: 160px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16.5px; }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .source-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .source-tab {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 7px;
+      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .source-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .upload-box {
+      border: 1.5px dashed #93c5fd;
+      background: #f8fbff;
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .preview-player {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 18px;
+      line-height: 1.65;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .option-tag {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .audit-item {
+      border-left: 3px solid var(--primary);
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-radius: 0 7px 7px 0;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s;
+      z-index: 90;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 左側導覽列（對應 B02、B03-05、B06、B07） -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-title">原住民族教育師資研習平台</div>
+      <div class="brand-sub">後台管理系統｜課程與題庫模組</div>
+    </div>
+
+    <div class="nav-label">課程與教材管理</div>
+    <button class="nav-item active" data-view="view-b02" onclick="switchView('view-b02', this)">
+      <span>課程基本與簡介</span>
+      <span class="nav-tag">B02</span>
+    </button>
+    <button class="nav-item" data-view="view-b03" onclick="switchView('view-b03', this)">
+      <span>課程章節與影片</span>
+      <span class="nav-tag">B03–05</span>
+    </button>
+    <button class="nav-item" data-view="view-b06" onclick="switchView('view-b06', this)">
+      <span>通過條件與進度</span>
+      <span class="nav-tag">B06</span>
+    </button>
+    <button class="nav-item" data-view="view-b07" onclick="switchView('view-b07', this)">
+      <span>各課程題庫設定</span>
+      <span class="nav-tag">B07</span>
+    </button>
+
+    <div class="sidebar-footer">
+      角色：課程管理員（可維護授權課程）<br />
+      異動規則：強制留存操作循跡紀錄
+    </div>
+  </aside>
+
+  <!-- 主工作區 -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 選單</button>
+        <h1 class="page-title" id="topbarTitle">課程基本與簡介（B02）</h1>
+        <div class="course-select-box">
+          <span>目前課程：</span>
+          <select id="courseSelector" onchange="onCourseChange()"></select>
+        </div>
+        <button class="btn btn-sm" onclick="openNewCourseModal()">＋ 新增課程</button>
+      </div>
+
+      <div class="topbar-right">
+        <label class="switch-wrap" title="上架前將自動檢核章節、上架影片與通過條件">
+          <span class="switch">
+            <input type="checkbox" id="globalPublishSwitch" onchange="toggleCoursePublish(this.checked)" />
+            <span class="slider"></span>
+          </span>
+          <span id="globalPublishLabel">課程已上架</span>
+        </label>
+        <button class="btn btn-sm" onclick="openAuditModal()">操作循跡 (<span id="auditCountBadge">0</span>)</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ========================================================= -->
+      <!-- 模組 1：課程基本與簡介（B02）                               -->
+      <!-- ========================================================= -->
+      <section id="view-b02" class="module-view active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">課程狀態</div>
+            <div class="kpi-val" id="b02KpiStatus">已上架</div>
+            <div class="kpi-note" id="b02KpiSchedule">上架日：2026-11-01</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">核定教育時數</div>
+            <div class="kpi-val" id="b02KpiHours">3 小時</div>
+            <div class="kpi-note" id="b02KpiHoursMin">換算 180 分鐘</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">章節 / 上架影片</div>
+            <div class="kpi-val" id="b02KpiMedia">2 章 / 2 支</div>
+            <div class="kpi-note">至少需 1 章且 1 支上架影片</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">課程版本與異動</div>
+            <div class="kpi-val" id="b02KpiVersion">v1.2</div>
+            <div class="kpi-note" id="b02KpiUpdated">最後更新：2026-11-23</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">課程主檔基本資料、上下架日期與教育時數</h2>
+              <p class="card-desc">維護課程基本資訊、開課起迄與核定時數；若為純線上課程，面授／直播欄位自動收合不干擾操作</p>
+            </div>
+            <div class="inline-group">
+              <button class="btn btn-danger-soft btn-sm" onclick="deleteCurrentCourse()">刪除／停用課程</button>
+              <button class="btn btn-primary" onclick="saveCourseBasic()">儲存課程基本與簡介</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="req" for="b02Code">課程編號</label>
+                  <input id="b02Code" class="control" type="text" />
+                </div>
+                <div class="form-group">
+                  <label class="req" for="b02EduHours">核定教育時數（小時）</label>
+                  <input id="b02EduHours" class="control" type="number" step="0.5" min="0.5" oninput="updateHoursHint()" />
+                  <div class="field-hint" id="b02HoursHint"></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="req" for="b02Name">課程名稱</label>
+                <input id="b02Name" class="control" type="text" />
+              </div>
+
+              <div class="form-group">
+                <label>課程型態</label>
+                <div class="inline-group">
+                  <label class="check-label"><input type="checkbox" id="b02TypeOnline" checked onchange="toggleExtraTypeFields()" /> 線上影片研習</label>
+                  <label class="check-label"><input type="checkbox" id="b02TypeLive" onchange="toggleExtraTypeFields()" /> 同步直播</label>
+                  <label class="check-label"><input type="checkbox" id="b02TypeFace" onchange="toggleExtraTypeFields()" /> 實體面授</label>
+                </div>
+              </div>
+
+              <div id="b02ExtraTypePanel" class="sub-panel" style="display:none;">
+                <div style="font-size:12.5px;font-weight:700;margin-bottom:10px;color:#334155;">面授／直播延伸欄位（僅勾選時顯示）</div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label for="b02Room">課程教室／直播室</label>
+                    <input id="b02Room" class="control" type="text" placeholder="例如：求真樓 K401 或線上會議室" />
+                  </div>
+                  <div class="form-group">
+                    <label for="b02MaxSeats">人數限制（0=不限）</label>
+                    <input id="b02MaxSeats" class="control" type="number" min="0" value="0" />
+                  </div>
+                  <div class="form-group">
+                    <label for="b02RegDeadline">報名截止日期</label>
+                    <input id="b02RegDeadline" class="control" type="date" />
+                  </div>
+                  <div class="form-group">
+                    <label for="b02EventDate">活動日期</label>
+                    <input id="b02EventDate" class="control" type="date" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="req" for="b02Lecturer">講師姓名</label>
+                  <input id="b02Lecturer" class="control" type="text" />
+                </div>
+                <div class="form-group">
+                  <label for="b02Organizer">主辦單位</label>
+                  <input id="b02Organizer" class="control" type="text" />
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="form-group">
+                  <label for="b02Category">課程類別</label>
+                  <select id="b02Category" class="select">
+                    <option value="原住民族文化教育">原住民族文化教育</option>
+                    <option value="族語沉浸與教學">族語沉浸與教學</option>
+                    <option value="環境與生態永續">環境與生態永續</option>
+                    <option value="課程設計與評量">課程設計與評量</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="b02SubCategory">細項分類</label>
+                  <select id="b02SubCategory" class="select">
+                    <option value="文化回應教學">文化回應教學</option>
+                    <option value="學校及社會環境教育">學校及社會環境教育</option>
+                    <option value="部落本位課程">部落本位課程</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="b02Tag">屬性標籤</label>
+                  <select id="b02Tag" class="select">
+                    <option value="必修">必修</option>
+                    <option value="選修">選修</option>
+                    <option value="無">無</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="req" for="b02OnDate">上架日期</label>
+                  <input id="b02OnDate" class="control" type="date" />
+                  <div class="field-hint">達上架日且開關為上架時對學員開放</div>
+                </div>
+                <div class="form-group">
+                  <label for="b02OffDate">下架日期（選填）</label>
+                  <input id="b02OffDate" class="control" type="date" />
+                  <div class="field-hint">留空代表長期有效；下架不影響歷史紀錄</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="req" for="b02Intro">課程簡介（B02）</label>
+                <textarea id="b02Intro" class="textarea" placeholder="請輸入課程簡介與學習目標"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="b02VideoOverallDesc">課程影片整體說明（B05 課程層級）</label>
+                <textarea id="b02VideoOverallDesc" class="textarea" placeholder="說明本課程影片架構、觀看建議與注意事項"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>課程封面圖與講義教材（支援 ODF 合規格式）</label>
+                <div class="cover-preview-box">
+                  <div class="cover-thumb" id="b02CoverThumb">課程封面預覽</div>
+                  <div style="flex:1;min-width:200px;">
+                    <div style="margin-bottom:8px;">
+                      <input type="file" id="b02CoverInput" accept="image/*" onchange="onPickCourseCover(this)" />
+                    </div>
+                    <div class="inline-group">
+                      <input type="file" id="b02MaterialInput" accept=".odt,.ods,.odp,.pdf" onchange="onPickCourseMaterial(this)" />
+                      <select id="b02MaterialDownload" class="select" style="width:auto;">
+                        <option value="可下載">教材可下載</option>
+                        <option value="不可下載">教材不可下載</option>
+                      </select>
+                    </div>
+                    <div class="field-hint" id="b02MaterialHint">目前教材：文化回應教學講義.odt（可下載）</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 模組 2：課程章節與影片（B03–05）                            -->
+      <!-- ========================================================= -->
+      <section id="view-b03" class="module-view">
+        <div class="card" style="padding:16px 20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div style="display:flex;gap:24px;flex-wrap:wrap;">
+              <div>
+                <div class="kpi-label">核定研習時數</div>
+                <div style="font-size:17px;font-weight:700;" id="b03StatHours">3 小時</div>
+              </div>
+              <div>
+                <div class="kpi-label">章節總數</div>
+                <div style="font-size:17px;font-weight:700;" id="b03StatChapters">0 章</div>
+              </div>
+              <div>
+                <div class="kpi-label">影片總數（上架／全部）</div>
+                <div style="font-size:17px;font-weight:700;" id="b03StatVideos">0 / 0 支</div>
+              </div>
+            </div>
+            <div class="inline-group">
+              <button class="btn btn-sm" onclick="toggleAllChapters(true)">全部展開</button>
+              <button class="btn btn-sm" onclick="toggleAllChapters(false)">全部收合</button>
+              <button id="saveOrderBtn" class="btn btn-warning btn-sm" style="display:none;" onclick="saveOrderChange()">儲存排序變更</button>
+              <button class="btn btn-primary" onclick="openChapterModal()">＋ 新增章節</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="chapterListArea"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 模組 3：通過條件與進度（B06）                               -->
+      <!-- ========================================================= -->
+      <section id="view-b06" class="module-view">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">課程通過條件設定（雙門檻規則版本化）</h2>
+              <p class="card-desc">設定觀看時數門檻與測驗及格分數；若課程已有學員上課，變更規則時將記錄規則版本與適用範圍</p>
+            </div>
+            <span class="badge badge-blue" id="b06RuleVerBadge">規則版本：v1.0</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="req" for="b06WatchMin">觀看時數標準（分鐘）</label>
+              <input id="b06WatchMin" class="control" type="number" min="1" oninput="updateB06WatchHint()" />
+              <div class="field-hint" id="b06WatchHint"></div>
+            </div>
+            <div class="form-group">
+              <label class="req" for="b06ScoreMin">考試分數標準（分）</label>
+              <input id="b06ScoreMin" class="control" type="number" min="0" max="100" />
+              <div class="field-hint">學員需同時達觀看門檻與此分數標準</div>
+            </div>
+            <div class="form-group">
+              <label for="b06ScorePolicy">成績採計方式</label>
+              <select id="b06ScorePolicy" class="select">
+                <option value="最高分">取最高分（建議）</option>
+                <option value="最近一次">取最近一次作答</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="b06RetakeLimit">重考次數上限（0=不限次）</label>
+              <input id="b06RetakeLimit" class="control" type="number" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="b06PassMode">通過狀態認定方式</label>
+              <select id="b06PassMode" class="select">
+                <option value="自動判定">系統自動判定（達標即時開放下載證明）</option>
+                <option value="手動調整">保留管理員手動調整確認</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;flex-direction:column;justify-content:center;gap:6px;padding-top:14px;">
+              <label class="check-label"><input type="checkbox" id="b06Sequential" /> 強制依章節順序觀看</label>
+              <label class="check-label"><input type="checkbox" id="b06RequireSurvey" /> 需完成滿意度問卷（依校方核定）</label>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button class="btn btn-primary" onclick="requestSaveCriteria()">儲存通過條件規則</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">本課程選課學員</div>
+            <div class="kpi-val" id="b06KpiTotal">0 人</div>
+            <div class="kpi-note">有效選課名單</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">雙門檻已通過</div>
+            <div class="kpi-val" id="b06KpiPassed">0 人</div>
+            <div class="kpi-note" id="b06KpiPassRate">通過率 0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均有效觀看時數</div>
+            <div class="kpi-val" id="b06KpiAvgWatch">0 分</div>
+            <div class="kpi-note">伺服器區間聯集計時</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均測驗成績</div>
+            <div class="kpi-val" id="b06KpiAvgScore">0 分</div>
+            <div class="kpi-note">依設定採計規則計算</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">每位學員即時累計觀看時數與考試分數呈現</h2>
+              <p class="card-desc">整合 B06 呈現與 B14 磨課師（MOOCs）欄位匯出規格；支援人工受權修正時數並強制留存前後值與原因</p>
+            </div>
+            <div class="inline-group">
+              <button class="btn btn-sm" onclick="toggleMaskPii()">
+                <span id="maskPiiLabel">個資遮蔽：開啟</span>
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="exportMoocsCsv()">匯出通過條件與 MOOCs 報表（CSV/Excel）</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input id="b06Search" class="control" type="text" placeholder="搜尋姓名、帳號或服務單位" oninput="renderB06()" />
+            <select id="b06StatusFilter" class="select" onchange="renderB06()">
+              <option value="all">通過狀態：全部</option>
+              <option value="passed">僅看已通過（Y）</option>
+              <option value="pending">僅看未達標（N）</option>
+            </select>
+            <select id="b06RoundingMode" class="select" onchange="renderB06()">
+              <option value="floor">分鐘取整：無條件捨去（FLOOR）</option>
+              <option value="round">分鐘取整：四捨五入（ROUND）</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>學員姓名 / 帳號</th>
+                  <th>服務單位</th>
+                  <th>即時累計觀看（HH:MM:SS / 分）</th>
+                  <th>觀看達標進度</th>
+                  <th>考試總成績</th>
+                  <th>通過狀態</th>
+                  <th>通過日期</th>
+                  <th>取得時數</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="b06LearnerTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 模組 4：各課程題庫設定（B07）                               -->
+      <!-- ========================================================= -->
+      <section id="view-b07" class="module-view">
+        <div id="b07ShortageAlert" class="alert-bar alert-danger" style="display:none;">
+          <span id="b07ShortageMsg"></span>
+          <button class="btn btn-sm" onclick="openQuestionModal()">立即補題</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">本課程題庫總數</div>
+            <div class="kpi-val" id="b07KpiTotal">0 題</div>
+            <div class="kpi-note" id="b07KpiTypeSplit">單選 0 題 / 是非 0 題</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">已啟用可抽題數</div>
+            <div class="kpi-val" id="b07KpiEnabled">0 題</div>
+            <div class="kpi-note">僅啟用題目納入抽題池</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">每次隨機抽題 / 總分</div>
+            <div class="kpi-val" id="b07KpiDraw">5 題 / 100 分</div>
+            <div class="kpi-note" id="b07KpiTime">作答時間：60 分鐘</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">歷史成績保護機制</div>
+            <div class="kpi-val" style="font-size:15px;color:var(--success);">快照隔離中</div>
+            <div class="kpi-note">修改題庫不回溯重算舊成績</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">各課程題庫維護、抽題設定與匯出</h2>
+              <p class="card-desc">支援單選題與是非題 CRUD、批次 CSV 匯入、題庫匯出（Excel / ODF 對齊）與即時出題規則檢核</p>
+            </div>
+            <div class="inline-group">
+              <button class="btn btn-sm" onclick="openExamRuleModal()">設定抽題與作答規則</button>
+              <button class="btn btn-sm" onclick="openImportQuizModal()">批次匯入 CSV</button>
+              <button class="btn btn-sm" onclick="exportQuizCsv()">匯出題庫（CSV/Excel）</button>
+              <button class="btn btn-primary btn-sm" onclick="openQuestionModal()">＋ 新增題目</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input id="b07Search" class="control" type="text" placeholder="搜尋題目關鍵字或選項" oninput="renderB07()" />
+            <select id="b07TypeFilter" class="select" onchange="renderB07()">
+              <option value="all">題型：全部</option>
+              <option value="single">單選題</option>
+              <option value="tf">是非題</option>
+            </select>
+            <select id="b07StatusFilter" class="select" onchange="renderB07()">
+              <option value="all">發布狀態：全部</option>
+              <option value="enabled">僅看啟用中</option>
+              <option value="disabled">僅看停用</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:68px;">題號</th>
+                  <th style="width:86px;">題型</th>
+                  <th>題目敘述與選項摘要</th>
+                  <th style="width:92px;">標準答案</th>
+                  <th style="width:76px;">配分</th>
+                  <th style="width:72px;">版本</th>
+                  <th style="width:110px;">發布狀態</th>
+                  <th style="width:185px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="b07QuizTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modals 區域                                                -->
+  <!-- ========================================================= -->
+
+  <!-- Modal：新增課程 -->
+  <div class="modal-backdrop" id="newCourseModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>建立新課程</h3>
+        <button class="btn btn-sm" onclick="closeModal('newCourseModal')">關閉</button>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="req" for="ncCode">課程編號</label>
+          <input id="ncCode" class="control" type="text" value="202611003" />
+        </div>
+        <div class="form-group">
+          <label class="req" for="ncHours">核定教育時數（小時）</label>
+          <input id="ncHours" class="control" type="number" step="0.5" min="0.5" value="2" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="req" for="ncName">課程名稱</label>
+        <input id="ncName" class="control" type="text" placeholder="例如：原住民族歷史正義與轉型正義教學實作" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="req" for="ncLecturer">講師姓名</label>
+          <input id="ncLecturer" class="control" type="text" placeholder="請輸入授課講師" />
+        </div>
+        <div class="form-group">
+          <label for="ncOnDate">預計上架日期</label>
+          <input id="ncOnDate" class="control" type="date" value="2026-11-25" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('newCourseModal')">取消</button>
+        <button class="btn btn-primary" onclick="createNewCourse()">建立並進入編輯</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：新增 / 編輯章節（B03） -->
+  <div class="modal-backdrop" id="chapterModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="chapterModalTitle">新增課程章節</h3>
+        <button class="btn btn-sm" onclick="closeModal('chapterModal')">關閉</button>
+      </div>
+      <input type="hidden" id="editChapterId" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="req" for="chTitleInput">章節名稱</label>
+          <input id="chTitleInput" class="control" type="text" placeholder="例如：第一章 文化回應教學核心理念" />
+        </div>
+        <div class="form-group">
+          <label for="chOrderInput">排序序號</label>
+          <input id="chOrderInput" class="control" type="number" min="1" value="1" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="chDescInput">章節簡介說明（選填）</label>
+        <textarea id="chDescInput" class="textarea" placeholder="簡述本單元學習目標與重點"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="switch-wrap">
+          <span class="switch">
+            <input type="checkbox" id="chActiveInput" checked />
+            <span class="slider"></span>
+          </span>
+          <span>啟用此章節（前台學員可見）</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('chapterModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveChapter()">儲存章節</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：新增 / 編輯影片（B04 / B05） -->
+  <div class="modal-backdrop" id="videoModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="videoModalTitle">新增章節影片</h3>
+        <button class="btn btn-sm" onclick="closeModal('videoModal')">關閉</button>
+      </div>
+      <input type="hidden" id="editVideoId" />
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="req" for="vidSectionSelect">所屬章節（支援跨章節搬移）</label>
+          <select id="vidSectionSelect" class="select"></select>
+        </div>
+        <div class="form-group">
+          <label class="req" for="vidCodeInput">影片編號</label>
+          <input id="vidCodeInput" class="control" type="text" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="req" for="vidTitleInput">影片名稱</label>
+        <input id="vidTitleInput" class="control" type="text" placeholder="例如：1-1 文化回應教學的定義與課堂應用" />
+      </div>
+
+      <div class="form-group">
+        <label>影片來源方式</label>
+        <div class="source-tabs">
+          <div class="source-tab active" id="srcTabFile" onclick="setVideoSourceMode('file')">上傳影片檔（HLS 多碼率轉碼）</div>
+          <div class="source-tab" id="srcTabUrl" onclick="setVideoSourceMode('url')">輸入外部影片連結</div>
+        </div>
+        <div id="sourceFileBox" class="upload-box">
+          <input type="file" id="vidFileInput" accept="video/*" onchange="onPickVideoFile(this)" />
+          <div class="field-hint">支援 MP4 / MOV；超過 2GB 自動啟用分塊斷點續傳與 SHA-256 校驗，背景轉碼為 HLS</div>
+          <div id="pickedFileHint" style="font-size:12.5px;color:var(--primary);font-weight:600;margin-top:4px;"></div>
+        </div>
+        <div id="sourceUrlBox" style="display:none;">
+          <input id="vidUrlInput" class="control" type="text" placeholder="https://media.ntcu.edu.tw/hls/.../master.m3u8 或影片網址" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="vidDescInput">影片簡介說明（B05）</label>
+        <textarea id="vidDescInput" class="textarea" placeholder="請輸入本支影片的內容重點與學習說明"></textarea>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="vidEduMinutes">教育時數（分鐘）</label>
+          <input id="vidEduMinutes" class="control" type="number" min="1" value="45" />
+        </div>
+        <div class="form-group">
+          <label for="vidSourceOrigin">資源出處</label>
+          <input id="vidSourceOrigin" class="control" type="text" placeholder="例如：校內自製" />
+        </div>
+        <div class="form-group">
+          <label for="vidSubtitleFile">WebVTT 字幕檔（.vtt）</label>
+          <input id="vidSubtitleFile" class="control" type="text" placeholder="例如：ch1-1.vtt" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="vidOnDate">上架日期</label>
+          <input id="vidOnDate" class="control" type="date" />
+        </div>
+        <div class="form-group">
+          <label for="vidOffDate">下架日期（留空長期有效）</label>
+          <input id="vidOffDate" class="control" type="date" />
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;padding-top:22px;">
+          <label class="switch-wrap">
+            <span class="switch">
+              <input type="checkbox" id="vidPublishedInput" checked />
+              <span class="slider"></span>
+            </span>
+            <span>立即上架此影片</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('videoModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveVideo()">儲存影片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：影片播放預覽 -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="previewTitle">影片播放預覽</h3>
+        <button class="btn btn-sm" onclick="closeModal('previewModal')">關閉</button>
+      </div>
+      <div class="preview-player" id="previewContent"></div>
+    </div>
+  </div>
+
+  <!-- Modal：通過條件變更影響範圍確認（B06） -->
+  <div class="modal-backdrop" id="criteriaConfirmModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>確認通過條件變更影響範圍</h3>
+        <button class="btn btn-sm" onclick="closeModal('criteriaConfirmModal')">關閉</button>
+      </div>
+      <div class="alert-bar alert-warn">
+        本課程已有選課學員，修改通過門檻將產生新版本規則，並強制寫入操作循跡紀錄（已核發證明者維持歷史快照不受影響）。
+      </div>
+      <div class="form-group">
+        <label class="req">規則套用範圍</label>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label class="check-label"><input type="radio" name="ruleScope" value="all_unpassed" checked /> 套用至所有尚未完課之學員（立即重新判定目前進度）</label>
+          <label class="check-label"><input type="radio" name="ruleScope" value="new_only" /> 僅套用至日後新選課之學員（既有修課學員沿用舊版門檻）</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="req" for="criteriaChangeReason">變更原因（寫入稽核日誌）</label>
+        <input id="criteriaChangeReason" class="control" type="text" placeholder="例如：依 115 年課程審查會議決議調整觀看時數門檻" />
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('criteriaConfirmModal')">取消</button>
+        <button class="btn btn-primary" onclick="confirmSaveCriteria()">確認更新規則並留痕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：受權人工調整學員觀看時數（B06 / B10） -->
+  <div class="modal-backdrop" id="adjustWatchModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>受權人工調整學員觀看時數</h3>
+        <button class="btn btn-sm" onclick="closeModal('adjustWatchModal')">關閉</button>
+      </div>
+      <input type="hidden" id="adjLearnerIdx" />
+      <div class="alert-bar alert-info" id="adjLearnerInfo"></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>目前系統累計有效秒數</label>
+          <input id="adjOldSec" class="control" type="text" readonly style="background:var(--bg-subtle);" />
+        </div>
+        <div class="form-group">
+          <label class="req" for="adjNewMin">調整後有效觀看分鐘</label>
+          <input id="adjNewMin" class="control" type="number" min="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="req" for="adjReason">人工調整原因（必填，不可空白）</label>
+        <textarea id="adjReason" class="textarea" placeholder="例如：學員於偏鄉網路斷線造成區間遺漏，經檢附截圖核准補計 15 分鐘"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('adjustWatchModal')">取消</button>
+        <button class="btn btn-primary" onclick="confirmAdjustWatch()">確認調整並重算通過狀態</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：新增 / 編輯題目（B07） -->
+  <div class="modal-backdrop" id="questionModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="questionModalTitle">新增題庫題目</h3>
+        <button class="btn btn-sm" onclick="closeModal('questionModal')">關閉</button>
+      </div>
+      <input type="hidden" id="editQuestionId" />
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="req" for="qTypeSelect">題型</label>
+          <select id="qTypeSelect" class="select" onchange="onQuestionTypeChange()">
+            <option value="single">單選題</option>
+            <option value="tf">是非題</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="req" for="qScoreInput">預設配分</label>
+          <input id="qScoreInput" class="control" type="number" min="1" max="100" value="20" />
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;padding-top:22px;">
+          <label class="switch-wrap">
+            <span class="switch">
+              <input type="checkbox" id="qEnabledInput" checked />
+              <span class="slider"></span>
+            </span>
+            <span>啟用（納入抽題）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="req" for="qStemInput">題目敘述</label>
+        <textarea id="qStemInput" class="textarea" placeholder="請輸入清晰明確之測驗題幹"></textarea>
+      </div>
+
+      <div id="qSingleOptionsBox" class="form-group">
+        <label class="req">選項內容與標準答案（請勾選正確答案）</label>
+        <div class="option-row">
+          <input type="radio" name="qSingleAns" value="A" checked />
+          <span class="option-tag">A</span>
+          <input id="qOptA" class="control" type="text" placeholder="選項 A 內容" />
+        </div>
+        <div class="option-row">
+          <input type="radio" name="qSingleAns" value="B" />
+          <span class="option-tag">B</span>
+          <input id="qOptB" class="control" type="text" placeholder="選項 B 內容" />
+        </div>
+        <div class="option-row">
+          <input type="radio" name="qSingleAns" value="C" />
+          <span class="option-tag">C</span>
+          <input id="qOptC" class="control" type="text" placeholder="選項 C 內容" />
+        </div>
+        <div class="option-row">
+          <input type="radio" name="qSingleAns" value="D" />
+          <span class="option-tag">D</span>
+          <input id="qOptD" class="control" type="text" placeholder="選項 D 內容" />
+        </div>
+      </div>
+
+      <div id="qTfOptionsBox" class="form-group" style="display:none;">
+        <label class="req">是非題標準答案</label>
+        <div class="inline-group" style="padding:8px 0;">
+          <label class="check-label"><input type="radio" name="qTfAns" value="O" checked /> <strong>O（正確）</strong></label>
+          <label class="check-label"><input type="radio" name="qTfAns" value="X" /> <strong>X（錯誤）</strong></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="qExplainInput">答案解析（選填）</label>
+        <textarea id="qExplainInput" class="textarea" placeholder="提供答題解析或課程參考依據"></textarea>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('questionModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveQuestion()">儲存題目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：抽題與測驗規則設定（B07） -->
+  <div class="modal-backdrop" id="examRuleModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>測驗抽題與作答規則設定</h3>
+        <button class="btn btn-sm" onclick="closeModal('examRuleModal')">關閉</button>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="req" for="erDrawCount">每次隨機抽題數</label>
+          <input id="erDrawCount" class="control" type="number" min="1" max="50" />
+          <div class="field-hint">建議可被 100 整除（如 5 題或 10 題）</div>
+        </div>
+        <div class="form-group">
+          <label class="req" for="erDuration">作答時限（分鐘）</label>
+          <input id="erDuration" class="control" type="number" min="5" max="180" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="check-label"><input type="checkbox" id="erShuffleQ" checked /> 題目順序隨機排列</label>
+        <label class="check-label" style="margin-top:6px;"><input type="checkbox" id="erShuffleOpt" checked /> 單選題選項順序隨機排列</label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('examRuleModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveExamRule()">儲存出題規則</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：批次匯入題庫示範（B07） -->
+  <div class="modal-backdrop" id="importQuizModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>批次匯入題庫（CSV）</h3>
+        <button class="btn btn-sm" onclick="closeModal('importQuizModal')">關閉</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
+        支援 UTF-8 CSV 匯入，格式：<code>題型(single/tf),題目敘述,選項A,選項B,選項C,選項D,標準答案,配分,解析</code>。
+      </p>
+      <div class="upload-box">
+        <input type="file" id="quizCsvInput" accept=".csv" />
+        <div class="field-hint" style="margin-top:8px;">或點擊下方按鈕載入 2 題示範題目測試匯入流程</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('importQuizModal')">取消</button>
+        <button class="btn btn-primary" onclick="demoImportQuestions()">匯入示範題目（＋2 題）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal：操作循跡紀錄 -->
+  <div class="modal-backdrop" id="auditModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>後台異動與操作循跡紀錄（Audit Log）</h3>
+        <button class="btn btn-sm" onclick="closeModal('auditModal')">關閉</button>
+      </div>
+      <div id="auditListContainer"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const db = {
+      C01: {
+        code: "202611001",
+        name: "原住民族文化回應教學實務",
+        hours: 3,
+        published: true,
+        types: { online: true, live: false, face: false },
+        room: "",
+        maxSeats: 0,
+        regDeadline: "",
+        eventDate: "",
+        lecturer: "巴奈・伊斯瑪哈單 教授",
+        organizer: "國立臺中教育大學原住民族教育及文化研究中心",
+        category: "原住民族文化教育",
+        subCategory: "文化回應教學",
+        tag: "必修",
+        onDate: "2026-11-01",
+        offDate: "",
+        intro: "本課程協助中小學教師與行政人員理解原住民族文化脈絡，將在地文化元素融入跨領域課程設計與班級經營。",
+        videoOverallDesc: "課程影片採章節單元錄製，搭配 WebVTT 字幕與講義說明；學員須達有效觀看時數門檻並通過測驗，即可即時下載研習證明並於隔日收受通知信。",
+        materialName: "文化回應教學講義.odt",
+        materialDownload: "可下載",
+        coverDataUrl: "",
+        version: "v1.2",
+        updatedAt: "2026-11-23 14:20",
+        criteria: {
+          ruleVersion: "v1.0",
+          watchMin: 120,
+          scoreMin: 80,
+          scorePolicy: "最高分",
+          retakeLimit: 0,
+          passMode: "自動判定",
+          sequential: false,
+          requireSurvey: false
+        },
+        examRule: {
+          drawCount: 5,
+          durationMin: 60,
+          shuffleQ: true,
+          shuffleOpt: true
+        },
+        chapters: [
+          {
+            id: "SEC-101",
+            title: "第一章 文化回應教學核心理念",
+            desc: "建立原住民族文化脈絡理解與教學現場觀察視角",
+            active: true,
+            expanded: true,
+            hasWatchRecords: true,
+            videos: [
+              {
+                id: "VID-1001",
+                code: "V20261101",
+                title: "1-1 什麼是文化回應教學？",
+                sourceType: "HLS 串流",
+                url: "https://media.ntcu.edu.tw/hls/c01/sec1/v1/master.m3u8",
+                desc: "說明文化回應教學的定義、核心精神與常見迷思解析。",
+                minutes: 45,
+                origin: "校內自製",
+                subtitle: "c01-1-1.vtt",
+                onDate: "2026-11-01",
+                offDate: "",
+                published: true,
+                hasWatchRecords: true
+              },
+              {
+                id: "VID-1002",
+                code: "V20261102",
+                title: "1-2 部落文化資源與學校課程連結",
+                sourceType: "HLS 串流",
+                url: "https://media.ntcu.edu.tw/hls/c01/sec1/v2/master.m3u8",
+                desc: "介紹如何與部落耆老及在地組織合作，將文化素材轉化為教材。",
+                minutes: 45,
+                origin: "校內自製",
+                subtitle: "c01-1-2.vtt",
+                onDate: "2026-11-01",
+                offDate: "",
+                published: true,
+                hasWatchRecords: false
+              }
+            ]
+          },
+          {
+            id: "SEC-102",
+            title: "第二章 教案設計與多元評量實踐",
+            desc: "從單元設計到學習成效評估的實務操作示範",
+            active: true,
+            expanded: true,
+            hasWatchRecords: false,
+            videos: [
+              {
+                id: "VID-1003",
+                code: "V20261103",
+                title: "2-1 跨領域文化教案撰寫示範",
+                sourceType: "外部連結",
+                url: "https://youtu.be/ntcu-indigenous-demo",
+                desc: "以國小高年級社會與自然領域為例，示範完整教案架構。",
+                minutes: 60,
+                origin: "原住民族委員會授權",
+                subtitle: "",
+                onDate: "2026-11-10",
+                offDate: "2027-06-30",
+                published: false,
+                hasWatchRecords: false
+              }
+            ]
+          }
+        ],
+        learners: [
+          { account: "lin.mh@ntcu.edu.tw", name: "林美華", org: "臺中市和平區博愛國小", watchSec: 8145, score: 90, passDate: "2026-11-20", certified: true },
+          { account: "chen.ch@ntcu.edu.tw", name: "陳志豪", org: "南投縣仁愛鄉霧社國小", watchSec: 7690, score: 85, passDate: "2026-11-22", certified: true },
+          { account: "huang.yt@ntcu.edu.tw", name: "黃雅婷", org: "花蓮縣秀林鄉景美國小", watchSec: 5380, score: 82, passDate: "", certified: false },
+          { account: "wu.kc@ntcu.edu.tw", name: "吳冠群", org: "臺東縣延平鄉桃源國小", watchSec: 7520, score: 70, passDate: "", certified: false }
+        ],
+        questions: [
+          {
+            id: "Q-101",
+            type: "single",
+            stem: "下列何者最符合「文化回應教學」的核心精神？",
+            options: { A: "以單一主流文化作為唯一評量標準", B: "將學生的族群文化經驗轉化為課堂學習鷹架", C: "僅在節慶活動時安排原住民族歌舞表演", D: "避免在課堂討論族群歷史與差異" },
+            answer: "B",
+            score: 20,
+            explain: "文化回應教學強調連結學習者的文化背景與生活經驗，作為理解新知識的橋樑。",
+            version: 1,
+            enabled: true
+          },
+          {
+            id: "Q-102",
+            type: "tf",
+            stem: "設計原住民族文化教案時，邀請部落耆老或在地文化工作者共同參與審閱，有助於避免文化詮釋偏差。",
+            options: null,
+            answer: "O",
+            score: 20,
+            explain: "與部落社群共備與檢視，可確保文化知識的正確性與尊重。",
+            version: 1,
+            enabled: true
+          },
+          {
+            id: "Q-103",
+            type: "single",
+            stem: "在進行跨領域文化課程評量時，下列哪一種方式較能展現學生的文化理解與實踐力？",
+            options: { A: "僅採紙筆是非測驗", B: "多元實作評量、口述發表與歷程檔案", C: "要求背誦固定範本答案", D: "不進行任何回饋與評量" },
+            answer: "B",
+            score: 20,
+            explain: "多元實作與歷程檔案更適合呈現文化脈絡理解與應用能力。",
+            version: 1,
+            enabled: true
+          },
+          {
+            id: "Q-104",
+            type: "tf",
+            stem: "教師若於課堂中直接引用網路未經授權的部落祭儀影音素材，屬於合理使用，無須標註來源或徵詢同意。",
+            options: null,
+            answer: "X",
+            score: 20,
+            explain: "應尊重原住民族傳統智慧創作專用權與著作權，使用前須確認授權並標明出處。",
+            version: 1,
+            enabled: true
+          },
+          {
+            id: "Q-105",
+            type: "single",
+            stem: "本研習系統計算學員有效觀看時數的方式，下列敘述何者正確？",
+            options: { A: "同時開啟多個分頁可加倍累計時數", B: "快轉拉動進度條即可直接算滿時數", C: "由伺服端合併驗證後之有效播放區間計時", D: "僅計算點擊影片的次數" },
+            answer: "C",
+            score: 20,
+            explain: "伺服端採區間聯集計時以防止重疊播放與快轉灌水。",
+            version: 1,
+            enabled: true
+          }
+        ]
+      },
+      C02: {
+        code: "202611002",
+        name: "族語沉浸式教學與課程設計",
+        hours: 2,
+        published: false,
+        types: { online: true, live: true, face: false },
+        room: "線上同步教室 A",
+        maxSeats: 100,
+        regDeadline: "2026-12-10",
+        eventDate: "2026-12-15",
+        lecturer: "林文雄 講師",
+        organizer: "國立臺中教育大學原住民族教育及文化研究中心",
+        category: "族語沉浸與教學",
+        subCategory: "部落本位課程",
+        tag: "選修",
+        onDate: "2026-12-01",
+        offDate: "2027-05-31",
+        intro: "聚焦於族語沉浸式教學策略、情境營造與教學活動設計，協助教師於日常課堂自然引導學生使用族語。",
+        videoOverallDesc: "本課程含教學現場示範片段與課室用語解析，建議搭配講義練習。",
+        materialName: "族語課室用語手冊.pdf",
+        materialDownload: "可下載",
+        coverDataUrl: "",
+        version: "v1.0",
+        updatedAt: "2026-11-24 09:10",
+        criteria: {
+          ruleVersion: "v1.0",
+          watchMin: 90,
+          scoreMin: 75,
+          scorePolicy: "最高分",
+          retakeLimit: 3,
+          passMode: "自動判定",
+          sequential: true,
+          requireSurvey: false
+        },
+        examRule: {
+          drawCount: 5,
+          durationMin: 45,
+          shuffleQ: true,
+          shuffleOpt: true
+        },
+        chapters: [],
+        learners: [
+          { account: "chang.cw@ntcu.edu.tw", name: "張家瑋", org: "屏東縣來義鄉古樓國小", watchSec: 5720, score: 88, passDate: "2026-11-24", certified: true }
+        ],
+        questions: [
+          {
+            id: "Q-201",
+            type: "tf",
+            stem: "沉浸式族語教學強調在日常作息與課堂指令中持續營造自然語境。",
+            options: null,
+            answer: "O",
+            score: 50,
+            explain: "日常語境的持續輸入與互動是沉浸式教學的核心。",
+            version: 1,
+            enabled: true
+          },
+          {
+            id: "Q-202",
+            type: "single",
+            stem: "初階沉浸式課堂中，教師最常搭配下列何種策略協助學生理解族語指令？",
+            options: { A: "完全以書面背誦代替口說", B: "肢體動作、圖卡與情境提示（TPR）", C: "僅於期末考試才使用族語", D: "禁止學生提問" },
+            answer: "B",
+            score: 50,
+            explain: "搭配肢體動作與視覺情境能有效降低學習焦慮並提升理解。",
+            version: 1,
+            enabled: true
+          }
+        ]
+      }
+    };
+
+    const auditLogs = [
+      { time: "2026-11-25 08:15:10", actor: "課程管理員 (admin_ntcu)", module: "系統初始化", detail: "載入課程管理後台基準資料（B02–B07）" }
+    ];
+
+    let currentCourseKey = "C01";
+    let currentViewId = "view-b02";
+    let orderDirty = false;
+    let currentSourceMode = "file";
+    let maskPii = true;
+
+    function getCourse() {
+      return db[currentCourseKey];
+    }
+
+    function nowStr() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function addAudit(module, detail) {
+      auditLogs.unshift({
+        time: nowStr(),
+        actor: "課程管理員 (admin_ntcu)",
+        module,
+        detail
+      });
+      document.getElementById("auditCountBadge").textContent = auditLogs.length;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function formatHHMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function calcMinutes(sec, mode) {
+      return mode === "round" ? Math.round(sec / 60) : Math.floor(sec / 60);
+    }
+
+    function maskName(name) {
+      if (!maskPii || name.length < 2) return name;
+      if (name.length === 2) return name[0] + "○";
+      return name[0] + "○" + name.slice(2);
+    }
+
+    function maskAccount(acc) {
+      if (!maskPii) return acc;
+      const parts = acc.split("@");
+      if (parts.length !== 2) return acc;
+      const head = parts[0];
+      const shown = head.length > 3 ? head.slice(0, 3) + "***" : head[0] + "***";
+      return `${shown}@${parts[1]}`;
+    }
+
+    function populateCourseSelector() {
+      const sel = document.getElementById("courseSelector");
+      sel.innerHTML = Object.entries(db).map(([key, c]) =>
+        `<option value="${key}">${c.code}｜${c.name}（核定 ${c.hours} 小時）</option>`
+      ).join("");
+      sel.value = currentCourseKey;
+    }
+
+    function switchView(viewId, btn) {
+      currentViewId = viewId;
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll(".module-view").forEach(el => el.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+
+      const titles = {
+        "view-b02": "課程基本與簡介（B02）",
+        "view-b03": "課程章節與影片（B03–05）",
+        "view-b06": "通過條件與進度（B06）",
+        "view-b07": "各課程題庫設定（B07）"
+      };
+      document.getElementById("topbarTitle").textContent = titles[viewId] || "課程管理";
+      document.getElementById("sidebar").classList.remove("open");
+      renderAll();
+    }
+
+    function onCourseChange() {
+      currentCourseKey = document.getElementById("courseSelector").value;
+      orderDirty = false;
+      document.getElementById("saveOrderBtn").style.display = "none";
+      renderAll();
+    }
+
+    function toggleCoursePublish(checked) {
+      const c = getCourse();
+      if (checked) {
+        const activeChapters = c.chapters.filter(ch => ch.active);
+        const publishedVideos = activeChapters.flatMap(ch => ch.videos).filter(v => v.published);
+        const missing = [];
+        if (activeChapters.length === 0) missing.push("至少 1 個「已啟用」章節");
+        if (publishedVideos.length === 0) missing.push("至少 1 支「已上架」影片");
+        if (!c.criteria.watchMin || c.criteria.watchMin <= 0) missing.push("觀看時數門檻");
+
+        if (missing.length > 0) {
+          document.getElementById("globalPublishSwitch").checked = false;
+          alert(`課程上架檢核未通過，尚缺少：\n• ${missing.join("\n• ")}\n\n請先補齊後再執行上架。`);
+          return;
+        }
+      }
+      c.published = checked;
+      addAudit("課程狀態", `將課程「${c.name}」切換為：${checked ? "已上架" : "已下架"}`);
+      renderAll();
+      showToast(checked ? "已通過上架檢核，課程已上架" : "課程已設為下架（保留既有學員歷史紀錄）");
+    }
+
+    /* ======================== 新增課程 ======================== */
+    function openNewCourseModal() {
+      const nextNum = Object.keys(db).length + 1;
+      document.getElementById("ncCode").value = `20261100${nextNum}`;
+      document.getElementById("ncName").value = "";
+      document.getElementById("ncLecturer").value = "";
+      document.getElementById("ncHours").value = 2;
+      document.getElementById("newCourseModal").classList.add("open");
+    }
+
+    function createNewCourse() {
+      const code = document.getElementById("ncCode").value.trim();
+      const name = document.getElementById("ncName").value.trim();
+      const lecturer = document.getElementById("ncLecturer").value.trim();
+      const hours = parseFloat(document.getElementById("ncHours").value) || 2;
+      const onDate = document.getElementById("ncOnDate").value;
+      if (!code || !name || !lecturer) {
+        showToast("請填寫課程編號、課程名稱與講師姓名");
+        return;
+      }
+      const key = "C_" + Date.now();
+      db[key] = {
+        code,
+        name,
+        hours,
+        published: false,
+        types: { online: true, live: false, face: false },
+        room: "",
+        maxSeats: 0,
+        regDeadline: "",
+        eventDate: "",
+        lecturer,
+        organizer: "國立臺中教育大學原住民族教育及文化研究中心",
+        category: "原住民族文化教育",
+        subCategory: "文化回應教學",
+        tag: "選修",
+        onDate,
+        offDate: "",
+        intro: "",
+        videoOverallDesc: "",
+        materialName: "尚未上傳教材",
+        materialDownload: "可下載",
+        coverDataUrl: "",
+        version: "v1.0",
+        updatedAt: nowStr().slice(0, 16),
+        criteria: {
+          ruleVersion: "v1.0",
+          watchMin: Math.round(hours * 60 * 0.8),
+          scoreMin: 80,
+          scorePolicy: "最高分",
+          retakeLimit: 0,
+          passMode: "自動判定",
+          sequential: false,
+          requireSurvey: false
+        },
+        examRule: { drawCount: 5, durationMin: 60, shuffleQ: true, shuffleOpt: true },
+        chapters: [],
+        learners: [],
+        questions: []
+      };
+      currentCourseKey = key;
+      populateCourseSelector();
+      closeModal("newCourseModal");
+      addAudit("B02 課程基本", `新增課程「${code}｜${name}」（初始狀態：未上架草稿）`);
+      renderAll();
+      showToast(`已建立新課程「${name}」`);
+    }
+
+    /* ======================== 模組 1：B02 ======================== */
+    function renderB02() {
+      const c = getCourse();
+      const totalCh = c.chapters.length;
+      const pubVid = c.chapters.flatMap(ch => ch.videos).filter(v => v.published).length;
+
+      document.getElementById("b02KpiStatus").textContent = c.published ? "已上架" : "未上架 / 草稿";
+      document.getElementById("b02KpiStatus").style.color = c.published ? "var(--success)" : "var(--warning)";
+      document.getElementById("b02KpiSchedule").textContent = `上架日：${c.onDate || "未定"}｜下架日：${c.offDate || "長期"}`;
+      document.getElementById("b02KpiHours").textContent = `${c.hours} 小時`;
+      document.getElementById("b02KpiHoursMin").textContent = `換算 ${Math.round(c.hours * 60)} 分鐘`;
+      document.getElementById("b02KpiMedia").textContent = `${totalCh} 章 / ${pubVid} 支`;
+      document.getElementById("b02KpiVersion").textContent = c.version;
+      document.getElementById("b02KpiUpdated").textContent = `最後更新：${c.updatedAt}`;
+
+      document.getElementById("b02Code").value = c.code;
+      document.getElementById("b02Name").value = c.name;
+      document.getElementById("b02EduHours").value = c.hours;
+      document.getElementById("b02TypeOnline").checked = c.types.online;
+      document.getElementById("b02TypeLive").checked = c.types.live;
+      document.getElementById("b02TypeFace").checked = c.types.face;
+      document.getElementById("b02Room").value = c.room || "";
+      document.getElementById("b02MaxSeats").value = c.maxSeats || 0;
+      document.getElementById("b02RegDeadline").value = c.regDeadline || "";
+      document.getElementById("b02EventDate").value = c.eventDate || "";
+      document.getElementById("b02Lecturer").value = c.lecturer;
+      document.getElementById("b02Organizer").value = c.organizer;
+      document.getElementById("b02Category").value = c.category;
+      document.getElementById("b02SubCategory").value = c.subCategory;
+      document.getElementById("b02Tag").value = c.tag;
+      document.getElementById("b02OnDate").value = c.onDate || "";
+      document.getElementById("b02OffDate").value = c.offDate || "";
+      document.getElementById("b02Intro").value = c.intro;
+      document.getElementById("b02VideoOverallDesc").value = c.videoOverallDesc;
+      document.getElementById("b02MaterialDownload").value = c.materialDownload;
+      document.getElementById("b02MaterialHint").textContent = `目前教材：${c.materialName}（${c.materialDownload}）`;
+
+      const thumb = document.getElementById("b02CoverThumb");
+      if (c.coverDataUrl) {
+        thumb.style.backgroundImage = `url(${c.coverDataUrl})`;
+        thumb.textContent = "";
+      } else {
+        thumb.style.backgroundImage = "";
+        thumb.textContent = c.name.slice(0, 10);
+      }
+
+      updateHoursHint();
+      toggleExtraTypeFields();
+    }
+
+    function updateHoursHint() {
+      const h = parseFloat(document.getElementById("b02EduHours").value) || 0;
+      document.getElementById("b02HoursHint").textContent = `約 ${Math.round(h * 60)} 分鐘（供報表與證書時數核定）`;
+    }
+
+    function toggleExtraTypeFields() {
+      const show = document.getElementById("b02TypeLive").checked || document.getElementById("b02TypeFace").checked;
+      document.getElementById("b02ExtraTypePanel").style.display = show ? "block" : "none";
+    }
+
+    function onPickCourseCover(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        getCourse().coverDataUrl = e.target.result;
+        renderB02();
+        showToast(`已載入課程封面：${input.files[0].name}`);
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function onPickCourseMaterial(input) {
+      if (!input.files || !input.files[0]) return;
+      getCourse().materialName = input.files[0].name;
+      renderB02();
+      showToast(`已選擇教材檔案：${input.files[0].name}`);
+    }
+
+    function saveCourseBasic() {
+      const c = getCourse();
+      const name = document.getElementById("b02Name").value.trim();
+      const code = document.getElementById("b02Code").value.trim();
+      const onDate = document.getElementById("b02OnDate").value;
+      const offDate = document.getElementById("b02OffDate").value;
+      if (!name || !code) {
+        showToast("請填寫課程編號與課程名稱");
+        return;
+      }
+      if (onDate && offDate && offDate < onDate) {
+        showToast("下架日期不可早於上架日期");
+        return;
+      }
+      c.code = code;
+      c.name = name;
+      c.hours = parseFloat(document.getElementById("b02EduHours").value) || c.hours;
+      c.types = {
+        online: document.getElementById("b02TypeOnline").checked,
+        live: document.getElementById("b02TypeLive").checked,
+        face: document.getElementById("b02TypeFace").checked
+      };
+      c.room = document.getElementById("b02Room").value.trim();
+      c.maxSeats = parseInt(document.getElementById("b02MaxSeats").value, 10) || 0;
+      c.regDeadline = document.getElementById("b02RegDeadline").value;
+      c.eventDate = document.getElementById("b02EventDate").value;
+      c.lecturer = document.getElementById("b02Lecturer").value.trim();
+      c.organizer = document.getElementById("b02Organizer").value.trim();
+      c.category = document.getElementById("b02Category").value;
+      c.subCategory = document.getElementById("b02SubCategory").value;
+      c.tag = document.getElementById("b02Tag").value;
+      c.onDate = onDate;
+      c.offDate = offDate;
+      c.intro = document.getElementById("b02Intro").value;
+      c.videoOverallDesc = document.getElementById("b02VideoOverallDesc").value;
+      c.materialDownload = document.getElementById("b02MaterialDownload").value;
+
+      const verNum = parseFloat(c.version.replace("v", "")) || 1.0;
+      c.version = "v" + (verNum + 0.1).toFixed(1);
+      c.updatedAt = nowStr().slice(0, 16);
+
+      populateCourseSelector();
+      addAudit("B02 課程基本", `更新課程「${c.name}」基本資料與簡介（新版本 ${c.version}）`);
+      renderAll();
+      showToast(`已儲存課程設定，版本更新為 ${c.version}`);
+    }
+
+    function deleteCurrentCourse() {
+      const c = getCourse();
+      if (c.learners.length > 0) {
+        alert(
+          `無法實體刪除「${c.name}」：\n` +
+          `本課程已有 ${c.learners.length} 筆學員選課／修課紀錄。\n` +
+          `依稽核與報表留存規範，請使用右上角開關將課程「下架（軟刪除）」，以保留歷史研習時數。`
+        );
+        return;
+      }
+      if (Object.keys(db).length <= 1) {
+        showToast("至少需保留一門課程");
+        return;
+      }
+      if (!confirm(`確定刪除尚未有選課紀錄的草稿課程「${c.name}」？`)) return;
+      const deletedName = c.name;
+      delete db[currentCourseKey];
+      currentCourseKey = Object.keys(db)[0];
+      populateCourseSelector();
+      addAudit("B02 課程基本", `刪除無選課紀錄之課程「${deletedName}」`);
+      renderAll();
+      showToast("已刪除課程");
+    }
+
+    /* ======================== 模組 2：B03–05 ======================== */
+    function renderB03() {
+      const c = getCourse();
+      const totalCh = c.chapters.length;
+      const allVids = c.chapters.flatMap(ch => ch.videos);
+      const pubVids = allVids.filter(v => v.published).length;
+
+      document.getElementById("b03StatHours").textContent = `${c.hours} 小時`;
+      document.getElementById("b03StatChapters").textContent = `${totalCh} 章`;
+      document.getElementById("b03StatVideos").textContent = `${pubVids} / ${allVids.length} 支`;
+
+      const area = document.getElementById("chapterListArea");
+      if (!totalCh) {
+        area.innerHTML = `
+          <div class="empty-state">
+            <h3 style="margin:0 0 8px;">此課程尚未建立章節</h3>
+            <p style="color:var(--text-muted);margin:0 0 18px;">
+              系統採「課程 → 章節 → 影片」三層管理。請先建立章節，即可在各章節下上傳影片檔或掛載串流連結。
+            </p>
+            <div class="inline-group" style="justify-content:center;">
+              <button class="btn btn-primary" onclick="openChapterModal()">＋ 自訂新增章節</button>
+              <button class="btn" onclick="quickCreateDefaultChapter()">快速建立預設第一章</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = c.chapters.map((ch, idx) => `
+        <article class="chapter-card ${ch.expanded ? "expanded" : ""} ${ch.active ? "" : "inactive"}">
+          <div class="chapter-header">
+            <div class="chapter-left">
+              <div class="sort-controls" title="調整章節順序">
+                <button class="btn btn-icon" ${idx === 0 ? "disabled" : ""} onclick="moveChapter(${idx}, -1)" aria-label="上移章節">↑</button>
+                <button class="btn btn-icon" ${idx === totalCh - 1 ? "disabled" : ""} onclick="moveChapter(${idx}, 1)" aria-label="下移章節">↓</button>
+              </div>
+              <button class="expand-toggle" onclick="toggleChapterExpand('${ch.id}')" aria-label="展開或收合章節">
+                ${ch.expanded ? "▼" : "▶"}
+              </button>
+              <div>
+                <div class="inline-group" style="gap:8px;">
+                  <span class="badge badge-blue">第 ${idx + 1} 章</span>
+                  <span class="chapter-name" onclick="toggleChapterExpand('${ch.id}')">${ch.title}</span>
+                  <span class="badge badge-gray">共 ${ch.videos.length} 支影片</span>
+                  <span class="badge ${ch.active ? "badge-on" : "badge-off"}">${ch.active ? "章節啟用中" : "章節已隱藏"}</span>
+                </div>
+                <div class="chapter-desc">${ch.desc || "無章節說明"}</div>
+              </div>
+            </div>
+            <div class="chapter-right">
+              <button class="btn btn-primary btn-sm" onclick="openVideoModal('${ch.id}')">＋ 新增影片</button>
+              <label class="switch-wrap">
+                <span class="switch">
+                  <input type="checkbox" ${ch.active ? "checked" : ""} onchange="toggleChapterActive('${ch.id}', this.checked)" />
+                  <span class="slider"></span>
+                </span>
+                <span>${ch.active ? "啟用" : "隱藏"}</span>
+              </label>
+              <button class="btn btn-sm" onclick="openChapterModal('${ch.id}')">編輯章節</button>
+              <button class="btn btn-sm btn-danger-soft" onclick="deleteChapter('${ch.id}')">刪除</button>
+            </div>
+          </div>
+
+          <div class="chapter-body">
+            ${ch.videos.length ? ch.videos.map(v => `
+              <div class="video-row">
+                <div class="video-meta">
+                  <div class="inline-group" style="gap:8px;">
+                    <span class="badge badge-gray">${v.code}</span>
+                    <span class="video-title">${v.title}</span>
+                    <span class="badge badge-blue">${v.sourceType}</span>
+                    <span class="badge ${v.published ? "badge-on" : "badge-off"}">${v.published ? "已上架" : "已下架"}</span>
+                  </div>
+                  <div class="video-link">串流／連結：${v.url}</div>
+                  <div class="video-summary"><strong>影片簡介說明：</strong>${v.desc}</div>
+                  <div class="video-submeta">
+                    <span>教育時數：${v.minutes} 分鐘</span>
+                    <span>資源出處：${v.origin || "校內自製"}</span>
+                    <span>字幕：${v.subtitle || "未上傳"}</span>
+                    <span>上架日：${v.onDate || "未設定"}</span>
+                    <span>下架日：${v.offDate || "長期有效"}</span>
+                  </div>
+                </div>
+                <div class="video-actions">
+                  <button class="btn btn-sm" onclick="previewVideo('${ch.id}', '${v.id}')">播放預覽</button>
+                  <label class="switch-wrap">
+                    <span class="switch">
+                      <input type="checkbox" ${v.published ? "checked" : ""} onchange="toggleVideoPublish('${ch.id}', '${v.id}', this.checked)" />
+                      <span class="slider"></span>
+                    </span>
+                    <span>${v.published ? "下架影片" : "上架影片"}</span>
+                  </label>
+                  <button class="btn btn-sm" onclick="openVideoModal('${ch.id}', '${v.id}')">編輯／搬移</button>
+                  <button class="btn btn-sm btn-danger-soft" onclick="removeVideo('${ch.id}', '${v.id}')">移除</button>
+                </div>
+              </div>
+            `).join("") : `
+              <div style="text-align:center;padding:18px;border:1.5px dashed var(--border);border-radius:8px;color:var(--text-muted);">
+                本章節尚無影片，點擊「<a href="javascript:void(0)" onclick="openVideoModal('${ch.id}')">＋ 新增影片</a>」即可掛載。
+              </div>
+            `}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function toggleAllChapters(expand) {
+      getCourse().chapters.forEach(ch => ch.expanded = expand);
+      renderB03();
+    }
+
+    function toggleChapterExpand(chId) {
+      const ch = getCourse().chapters.find(c => c.id === chId);
+      if (ch) { ch.expanded = !ch.expanded; renderB03(); }
+    }
+
+    function moveChapter(idx, dir) {
+      const list = getCourse().chapters;
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      orderDirty = true;
+      document.getElementById("saveOrderBtn").style.display = "inline-flex";
+      renderB03();
+    }
+
+    function saveOrderChange() {
+      orderDirty = false;
+      document.getElementById("saveOrderBtn").style.display = "none";
+      addAudit("B03 課程章節", `儲存課程「${getCourse().name}」之章節顯示順序`);
+      showToast("已儲存章節排序並寫入操作循跡");
+    }
+
+    function toggleChapterActive(chId, checked) {
+      const ch = getCourse().chapters.find(c => c.id === chId);
+      if (!ch) return;
+      ch.active = checked;
+      addAudit("B03 課程章節", `章節「${ch.title}」切換為：${checked ? "啟用" : "隱藏"}`);
+      renderAll();
+      showToast(checked ? `章節「${ch.title}」已啟用` : `章節「${ch.title}」已隱藏`);
+    }
+
+    function openChapterModal(chId = null) {
+      const c = getCourse();
+      document.getElementById("editChapterId").value = chId || "";
+      if (chId) {
+        const idx = c.chapters.findIndex(x => x.id === chId);
+        const ch = c.chapters[idx];
+        document.getElementById("chapterModalTitle").textContent = "編輯課程章節";
+        document.getElementById("chTitleInput").value = ch.title;
+        document.getElementById("chOrderInput").value = idx + 1;
+        document.getElementById("chDescInput").value = ch.desc;
+        document.getElementById("chActiveInput").checked = ch.active;
+      } else {
+        document.getElementById("chapterModalTitle").textContent = "新增課程章節";
+        document.getElementById("chTitleInput").value = "";
+        document.getElementById("chOrderInput").value = c.chapters.length + 1;
+        document.getElementById("chDescInput").value = "";
+        document.getElementById("chActiveInput").checked = true;
+      }
+      document.getElementById("chapterModal").classList.add("open");
+    }
+
+    function saveChapter() {
+      const title = document.getElementById("chTitleInput").value.trim();
+      if (!title) { showToast("請輸入章節名稱"); return; }
+      const c = getCourse();
+      const editId = document.getElementById("editChapterId").value;
+      const orderNum = Math.max(1, parseInt(document.getElementById("chOrderInput").value, 10) || 1);
+      const desc = document.getElementById("chDescInput").value.trim();
+      const active = document.getElementById("chActiveInput").checked;
+
+      if (editId) {
+        const idx = c.chapters.findIndex(x => x.id === editId);
+        const ch = c.chapters[idx];
+        ch.title = title; ch.desc = desc; ch.active = active;
+        c.chapters.splice(idx, 1);
+        c.chapters.splice(Math.min(orderNum - 1, c.chapters.length), 0, ch);
+        addAudit("B03 課程章節", `修改章節「${title}」設定`);
+      } else {
+        c.chapters.splice(Math.min(orderNum - 1, c.chapters.length), 0, {
+          id: "SEC-" + Date.now(), title, desc, active, expanded: true, hasWatchRecords: false, videos: []
+        });
+        addAudit("B03 課程章節", `新增章節「${title}」`);
+      }
+      closeModal("chapterModal");
+      renderAll();
+      showToast("已儲存章節");
+    }
+
+    function deleteChapter(chId) {
+      const c = getCourse();
+      const ch = c.chapters.find(x => x.id === chId);
+      if (!ch) return;
+      if (ch.videos.length > 0 || ch.hasWatchRecords) {
+        alert(`無法直接刪除「${ch.title}」：\n此章節目前包含 ${ch.videos.length} 支影片或已有學員觀看紀錄，請改用「隱藏」開關停用。`);
+        return;
+      }
+      c.chapters = c.chapters.filter(x => x.id !== chId);
+      addAudit("B03 課程章節", `刪除空白章節「${ch.title}」`);
+      renderAll();
+      showToast("已刪除空白章節");
+    }
+
+    function quickCreateDefaultChapter() {
+      getCourse().chapters.push({
+        id: "SEC-" + Date.now(),
+        title: "第一章 課程核心單元",
+        desc: "預設教學單元",
+        active: true,
+        expanded: true,
+        hasWatchRecords: false,
+        videos: []
+      });
+      addAudit("B03 課程章節", "快速建立預設第一章");
+      renderAll();
+      showToast("已建立預設第一章");
+    }
+
+    function setVideoSourceMode(mode) {
+      currentSourceMode = mode;
+      document.getElementById("srcTabFile").classList.toggle("active", mode === "file");
+      document.getElementById("srcTabUrl").classList.toggle("active", mode === "url");
+      document.getElementById("sourceFileBox").style.display = mode === "file" ? "block" : "none";
+      document.getElementById("sourceUrlBox").style.display = mode === "url" ? "block" : "none";
+    }
+
+    function onPickVideoFile(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById("pickedFileHint").textContent = `已選取：${input.files[0].name}（背景分塊上傳並轉碼 HLS）`;
+      }
+    }
+
+    function openVideoModal(sectionId, videoId = null) {
+      const c = getCourse();
+      const sel = document.getElementById("vidSectionSelect");
+      sel.innerHTML = c.chapters.map((ch, i) => `<option value="${ch.id}">[第 ${i + 1} 章] ${ch.title}</option>`).join("");
+      sel.value = sectionId;
+      document.getElementById("editVideoId").value = videoId || "";
+      document.getElementById("pickedFileHint").textContent = "";
+
+      if (videoId) {
+        const ch = c.chapters.find(x => x.id === sectionId);
+        const v = ch.videos.find(x => x.id === videoId);
+        document.getElementById("videoModalTitle").textContent = "編輯章節影片（支援調整所屬章節）";
+        document.getElementById("vidCodeInput").value = v.code;
+        document.getElementById("vidTitleInput").value = v.title;
+        document.getElementById("vidDescInput").value = v.desc;
+        document.getElementById("vidEduMinutes").value = v.minutes;
+        document.getElementById("vidSourceOrigin").value = v.origin || "";
+        document.getElementById("vidSubtitleFile").value = v.subtitle || "";
+        document.getElementById("vidOnDate").value = v.onDate || "";
+        document.getElementById("vidOffDate").value = v.offDate || "";
+        document.getElementById("vidPublishedInput").checked = v.published;
+        if (v.sourceType === "外部連結") {
+          setVideoSourceMode("url");
+          document.getElementById("vidUrlInput").value = v.url;
+        } else {
+          setVideoSourceMode("file");
+          document.getElementById("pickedFileHint").textContent = `目前串流位址：${v.url}`;
+        }
+      } else {
+        document.getElementById("videoModalTitle").textContent = "新增章節影片";
+        document.getElementById("vidCodeInput").value = "V" + Math.floor(20261110 + Math.random() * 80);
+        document.getElementById("vidTitleInput").value = "";
+        document.getElementById("vidDescInput").value = "";
+        document.getElementById("vidUrlInput").value = "";
+        document.getElementById("vidEduMinutes").value = 45;
+        document.getElementById("vidSourceOrigin").value = "校內自製";
+        document.getElementById("vidSubtitleFile").value = "";
+        document.getElementById("vidOnDate").value = "2026-11-25";
+        document.getElementById("vidOffDate").value = "";
+        document.getElementById("vidPublishedInput").checked = true;
+        setVideoSourceMode("file");
+      }
+      document.getElementById("videoModal").classList.add("open");
+    }
+
+    function saveVideo() {
+      const title = document.getElementById("vidTitleInput").value.trim();
+      if (!title) { showToast("請輸入影片名稱"); return; }
+      const c = getCourse();
+      const targetSecId = document.getElementById("vidSectionSelect").value;
+      const editVidId = document.getElementById("editVideoId").value;
+      const code = document.getElementById("vidCodeInput").value.trim() || "V20261199";
+      const desc = document.getElementById("vidDescInput").value.trim() || "無影片簡介說明";
+      const minutes = parseInt(document.getElementById("vidEduMinutes").value, 10) || 30;
+      const origin = document.getElementById("vidSourceOrigin").value.trim();
+      const subtitle = document.getElementById("vidSubtitleFile").value.trim();
+      const onDate = document.getElementById("vidOnDate").value;
+      const offDate = document.getElementById("vidOffDate").value;
+      const published = document.getElementById("vidPublishedInput").checked;
+
+      if (onDate && offDate && offDate < onDate) {
+        showToast("影片下架日期不可早於上架日期");
+        return;
+      }
+
+      const isUrl = currentSourceMode === "url";
+      const url = isUrl
+        ? (document.getElementById("vidUrlInput").value.trim() || "https://media.ntcu.edu.tw/hls/external/stream.m3u8")
+        : `https://media.ntcu.edu.tw/hls/${code.toLowerCase()}/master.m3u8`;
+
+      let hasRecords = false;
+      if (editVidId) {
+        c.chapters.forEach(ch => {
+          const found = ch.videos.find(v => v.id === editVidId);
+          if (found) hasRecords = found.hasWatchRecords;
+          ch.videos = ch.videos.filter(v => v.id !== editVidId);
+        });
+      }
+
+      const targetCh = c.chapters.find(ch => ch.id === targetSecId);
+      targetCh.expanded = true;
+      targetCh.videos.push({
+        id: editVidId || ("VID-" + Date.now()),
+        code, title,
+        sourceType: isUrl ? "外部連結" : "HLS 串流",
+        url, desc, minutes, origin, subtitle, onDate, offDate, published,
+        hasWatchRecords: hasRecords
+      });
+
+      closeModal("videoModal");
+      addAudit("B04/05 影片管理", `${editVidId ? "更新／搬移" : "新增"}影片「${title}」至「${targetCh.title}」`);
+      renderAll();
+      showToast("已儲存影片設定");
+    }
+
+    function toggleVideoPublish(chId, vId, checked) {
+      const ch = getCourse().chapters.find(c => c.id === chId);
+      const v = ch?.videos.find(x => x.id === vId);
+      if (!v) return;
+      v.published = checked;
+      addAudit("B04 影片上下架", `影片「${v.title}」狀態變更為：${checked ? "已上架" : "已下架"}`);
+      renderAll();
+      showToast(checked ? `影片「${v.title}」已上架` : `影片「${v.title}」已下架`);
+    }
+
+    function removeVideo(chId, vId) {
+      const ch = getCourse().chapters.find(c => c.id === chId);
+      const v = ch?.videos.find(x => x.id === vId);
+      if (!v) return;
+      if (v.hasWatchRecords) {
+        alert(`影片「${v.title}」已有學員觀看紀錄，禁止實體刪除，請改用「下架影片」開關停用。`);
+        return;
+      }
+      ch.videos = ch.videos.filter(x => x.id !== vId);
+      addAudit("B04 影片管理", `移除無觀看紀錄之影片「${v.title}」`);
+      renderAll();
+      showToast("已移除影片");
+    }
+
+    function previewVideo(chId, vId) {
+      const ch = getCourse().chapters.find(c => c.id === chId);
+      const v = ch?.videos.find(x => x.id === vId);
+      if (!v) return;
+      document.getElementById("previewTitle").textContent = `影片播放預覽：${v.title}`;
+      document.getElementById("previewContent").innerHTML = `
+        <div><strong>所屬章節：</strong>${ch.title}</div>
+        <div style="margin-top:6px;"><strong>來源類型：</strong>${v.sourceType}｜<strong>連結：</strong>${v.url}</div>
+        <div style="margin-top:6px;"><strong>影片簡介說明：</strong>${v.desc}</div>
+        <div style="margin-top:6px;"><strong>教育時數：</strong>${v.minutes} 分鐘｜<strong>WebVTT 字幕：</strong>${v.subtitle || "未上傳"}</div>
+        <div style="margin-top:14px;padding:16px;border:1px dashed #64748b;border-radius:8px;color:#93c5fd;">
+          ▶ L4 獨立媒體串流播放預覽區（透過短效簽章權杖直取 HLS 多碼率串流，並驗證心跳防重區間計時）
+        </div>
+      `;
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    /* ======================== 模組 3：B06 ======================== */
+    function isLearnerPassed(l, c, roundingMode) {
+      const mins = calcMinutes(l.watchSec, roundingMode);
+      return mins >= c.criteria.watchMin && l.score >= c.criteria.scoreMin;
+    }
+
+    function updateB06WatchHint() {
+      const m = parseInt(document.getElementById("b06WatchMin").value, 10) || 0;
+      const c = getCourse();
+      const pct = c.hours > 0 ? Math.round((m / (c.hours * 60)) * 100) : 0;
+      document.getElementById("b06WatchHint").textContent = `等於 ${formatHHMMSS(m * 60)}（${m * 60} 秒，約核定時數之 ${pct}%）`;
+    }
+
+    function renderB06() {
+      const c = getCourse();
+      const cr = c.criteria;
+      document.getElementById("b06RuleVerBadge").textContent = `規則版本：${cr.ruleVersion}`;
+      document.getElementById("b06WatchMin").value = cr.watchMin;
+      document.getElementById("b06ScoreMin").value = cr.scoreMin;
+      document.getElementById("b06ScorePolicy").value = cr.scorePolicy;
+      document.getElementById("b06RetakeLimit").value = cr.retakeLimit;
+      document.getElementById("b06PassMode").value = cr.passMode;
+      document.getElementById("b06Sequential").checked = cr.sequential;
+      document.getElementById("b06RequireSurvey").checked = cr.requireSurvey;
+      updateB06WatchHint();
+
+      const roundingMode = document.getElementById("b06RoundingMode").value;
+      const kw = document.getElementById("b06Search").value.trim().toLowerCase();
+      const stFilter = document.getElementById("b06StatusFilter").value;
+
+      const total = c.learners.length;
+      const passedAll = c.learners.filter(l => isLearnerPassed(l, c, roundingMode)).length;
+      const avgWatch = total ? Math.round(c.learners.reduce((s, l) => s + calcMinutes(l.watchSec, roundingMode), 0) / total) : 0;
+      const avgScore = total ? Math.round(c.learners.reduce((s, l) => s + l.score, 0) / total) : 0;
+
+      document.getElementById("b06KpiTotal").textContent = `${total} 人`;
+      document.getElementById("b06KpiPassed").textContent = `${passedAll} 人`;
+      document.getElementById("b06KpiPassRate").textContent = `通過率 ${total ? ((passedAll / total) * 100).toFixed(1) : "0.0"}%`;
+      document.getElementById("b06KpiAvgWatch").textContent = `${avgWatch} 分`;
+      document.getElementById("b06KpiAvgScore").textContent = `${avgScore} 分`;
+
+      const filtered = c.learners.map((l, idx) => ({ l, idx })).filter(({ l }) => {
+        const passed = isLearnerPassed(l, c, roundingMode);
+        if (stFilter === "passed" && !passed) return false;
+        if (stFilter === "pending" && passed) return false;
+        if (kw && !`${l.name} ${l.account} ${l.org}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("b06LearnerTbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:24px;">無符合條件之學員資料</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ l, idx }) => {
+        const mins = calcMinutes(l.watchSec, roundingMode);
+        const watchOk = mins >= cr.watchMin;
+        const scoreOk = l.score >= cr.scoreMin;
+        const passed = watchOk && scoreOk;
+        const pct = Math.min(100, Math.round((mins / Math.max(1, cr.watchMin)) * 100));
+        return `
+          <tr>
+            <td><strong>${maskName(l.name)}</strong><br /><span style="font-size:12px;color:var(--text-muted);">${maskAccount(l.account)}</span></td>
+            <td>${l.org}</td>
+            <td><strong>${formatHHMMSS(l.watchSec)}</strong><br /><span style="font-size:12px;color:var(--text-muted);">${mins} 分鐘</span></td>
+            <td>
+              <div class="progress-bar"><div class="progress-fill ${watchOk ? "done" : ""}" style="width:${pct}%;"></div></div>
+              <span class="badge ${watchOk ? "badge-on" : "badge-off"}">${pct}%</span>
+            </td>
+            <td>
+              <strong>${l.score} 分</strong>
+              <span class="badge ${scoreOk ? "badge-on" : "badge-off"}" style="margin-left:4px;">${scoreOk ? "達標" : "未達標"}</span>
+            </td>
+            <td><span class="badge ${passed ? "badge-on" : "badge-off"}">${passed ? "Y｜已通過" : "N｜修課中"}</span></td>
+            <td>${passed ? (l.passDate || "2026-11-25") : "—"}</td>
+            <td>${passed ? `${c.hours} 小時` : "0 小時"}</td>
+            <td>
+              <button class="btn btn-sm" onclick="openAdjustWatchModal(${idx})">人工調整時數</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function requestSaveCriteria() {
+      const c = getCourse();
+      if (c.learners.length > 0) {
+        document.getElementById("criteriaChangeReason").value = "";
+        document.getElementById("criteriaConfirmModal").classList.add("open");
+      } else {
+        applyCriteriaSave("初始規則設定", "all_unpassed");
+      }
+    }
+
+    function confirmSaveCriteria() {
+      const reason = document.getElementById("criteriaChangeReason").value.trim();
+      if (!reason) { showToast("請填寫規則變更原因以供稽核留痕"); return; }
+      const scope = document.querySelector('input[name="ruleScope"]:checked').value;
+      closeModal("criteriaConfirmModal");
+      applyCriteriaSave(reason, scope);
+    }
+
+    function applyCriteriaSave(reason, scope) {
+      const c = getCourse();
+      const oldWatch = c.criteria.watchMin;
+      const oldScore = c.criteria.scoreMin;
+      c.criteria.watchMin = Math.max(1, parseInt(document.getElementById("b06WatchMin").value, 10) || 60);
+      c.criteria.scoreMin = Math.min(100, Math.max(0, parseInt(document.getElementById("b06ScoreMin").value, 10) || 60));
+      c.criteria.scorePolicy = document.getElementById("b06ScorePolicy").value;
+      c.criteria.retakeLimit = parseInt(document.getElementById("b06RetakeLimit").value, 10) || 0;
+      c.criteria.passMode = document.getElementById("b06PassMode").value;
+      c.criteria.sequential = document.getElementById("b06Sequential").checked;
+      c.criteria.requireSurvey = document.getElementById("b06RequireSurvey").checked;
+
+      const vNum = parseFloat(c.criteria.ruleVersion.replace("v", "")) || 1.0;
+      c.criteria.ruleVersion = "v" + (vNum + 0.1).toFixed(1);
+
+      addAudit(
+        "B06 通過條件",
+        `更新「${c.name}」門檻（${c.criteria.ruleVersion}）：觀看 ${oldWatch}→${c.criteria.watchMin} 分、測驗 ${oldScore}→${c.criteria.scoreMin} 分｜範圍：${scope === "new_only" ? "僅新選課" : "全體未完課"}｜原因：${reason}`
+      );
+      renderAll();
+      showToast(`已儲存通過條件規則（${c.criteria.ruleVersion}）`);
+    }
+
+    function toggleMaskPii() {
+      maskPii = !maskPii;
+      document.getElementById("maskPiiLabel").textContent = maskPii ? "個資遮蔽：開啟" : "個資遮蔽：已展開（留痕）";
+      if (!maskPii) addAudit("資安與個資", `管理員展開「${getCourse().name}」學員完整姓名與帳號`);
+      renderB06();
+    }
+
+    function openAdjustWatchModal(idx) {
+      const l = getCourse().learners[idx];
+      document.getElementById("adjLearnerIdx").value = idx;
+      document.getElementById("adjLearnerInfo").textContent = `對象：${l.name}（${l.account}）｜服務單位：${l.org}`;
+      document.getElementById("adjOldSec").value = `${formatHHMMSS(l.watchSec)}（${l.watchSec} 秒）`;
+      document.getElementById("adjNewMin").value = Math.floor(l.watchSec / 60);
+      document.getElementById("adjReason").value = "";
+      document.getElementById("adjustWatchModal").classList.add("open");
+    }
+
+    function confirmAdjustWatch() {
+      const idx = parseInt(document.getElementById("adjLearnerIdx").value, 10);
+      const newMin = parseInt(document.getElementById("adjNewMin").value, 10);
+      const reason = document.getElementById("adjReason").value.trim();
+      if (isNaN(newMin) || newMin < 0) { showToast("請輸入正確分鐘數"); return; }
+      if (!reason) { showToast("人工調整時數必須填寫原因"); return; }
+
+      const c = getCourse();
+      const l = c.learners[idx];
+      const before = formatHHMMSS(l.watchSec);
+      l.watchSec = newMin * 60;
+      const after = formatHHMMSS(l.watchSec);
+      if (isLearnerPassed(l, c, document.getElementById("b06RoundingMode").value) && !l.passDate) {
+        l.passDate = nowStr().slice(0, 10);
+      }
+
+      closeModal("adjustWatchModal");
+      addAudit("B10 人工調整時數", `調整學員「${l.name}」有效觀看時數：${before} → ${after}｜原因：${reason}`);
+      renderB06();
+      showToast("已完成人工時數調整並寫入稽核紀錄");
+    }
+
+    function exportMoocsCsv() {
+      const c = getCourse();
+      const mode = document.getElementById("b06RoundingMode").value;
+      const header = [
+        "course_name(課程名稱)", "watch_threshold_min(觀看門檻分)", "score_threshold(分數門檻)",
+        "account(帳號)", "learner_name(姓名)", "reading_duration_hhmmss(閱讀時數)",
+        "reading_minutes(閱讀分鐘)", "exam_total_score(考試總成績)",
+        "pass_status(通過狀態)", "pass_date(通過日期)", "awarded_hours(取得時數)"
+      ];
+      const rows = [
+        header,
+        ...c.learners.map(l => {
+          const mins = calcMinutes(l.watchSec, mode);
+          const passed = isLearnerPassed(l, c, mode);
+          return [
+            c.name, c.criteria.watchMin, c.criteria.scoreMin,
+            l.account, l.name, formatHHMMSS(l.watchSec),
+            mins, l.score, passed ? "Y" : "N",
+            passed ? (l.passDate || nowStr().slice(0, 10)) : "",
+            passed ? c.hours : 0
+          ];
+        })
+      ];
+      downloadCsv(rows, `${c.code}_${c.name}_通過條件與MOOCs學習資料.csv`);
+      addAudit("B06/B14 報表匯出", `匯出「${c.name}」通過條件與 MOOCs 學習明細（共 ${c.learners.length} 筆，取整規則：${mode}）`);
+      showToast("已匯出通過條件與 MOOCs 格式報表");
+    }
+
+    /* ======================== 模組 4：B07 ======================== */
+    function renderB07() {
+      const c = getCourse();
+      const qs = c.questions;
+      const enabledCount = qs.filter(q => q.enabled).length;
+      const singleCount = qs.filter(q => q.type === "single").length;
+      const tfCount = qs.filter(q => q.type === "tf").length;
+
+      document.getElementById("b07KpiTotal").textContent = `${qs.length} 題`;
+      document.getElementById("b07KpiTypeSplit").textContent = `單選 ${singleCount} 題 / 是非 ${tfCount} 題`;
+      document.getElementById("b07KpiEnabled").textContent = `${enabledCount} 題`;
+      document.getElementById("b07KpiDraw").textContent = `${c.examRule.drawCount} 題 / 100 分`;
+      document.getElementById("b07KpiTime").textContent = `作答時間：${c.examRule.durationMin} 分鐘｜及格：${c.criteria.scoreMin} 分`;
+
+      const alertBox = document.getElementById("b07ShortageAlert");
+      if (enabledCount < c.examRule.drawCount) {
+        alertBox.style.display = "flex";
+        document.getElementById("b07ShortageMsg").textContent =
+          `提醒：目前啟用題數（${enabledCount} 題）少於每次隨機抽題數（${c.examRule.drawCount} 題），請補齊題目或調降抽題數，以免影響學員測驗。`;
+      } else {
+        alertBox.style.display = "none";
+      }
+
+      const kw = document.getElementById("b07Search").value.trim().toLowerCase();
+      const tFilter = document.getElementById("b07TypeFilter").value;
+      const sFilter = document.getElementById("b07StatusFilter").value;
+
+      const filtered = qs.filter(q => {
+        if (tFilter !== "all" && q.type !== tFilter) return false;
+        if (sFilter === "enabled" && !q.enabled) return false;
+        if (sFilter === "disabled" && q.enabled) return false;
+        const optText = q.options ? Object.values(q.options).join(" ") : "";
+        if (kw && !`${q.stem} ${optText} ${q.explain}`.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("b07QuizTbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">目前查無題目，請點擊右上角「＋ 新增題目」建立本課程題庫</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((q, i) => {
+        const optSummary = q.type === "single"
+          ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">(A) ${q.options.A} ｜ (B) ${q.options.B} ｜ (C) ${q.options.C} ｜ (D) ${q.options.D}</div>`
+          : `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">(O) 正確 ｜ (X) 錯誤</div>`;
+        return `
+          <tr>
+            <td><strong>#${i + 1}</strong></td>
+            <td><span class="badge ${q.type === "single" ? "badge-blue" : "badge-gray"}">${q.type === "single" ? "單選題" : "是非題"}</span></td>
+            <td>
+              <div style="font-weight:600;">${q.stem}</div>
+              ${optSummary}
+            </td>
+            <td><span class="badge badge-on">${q.answer}</span></td>
+            <td>${q.score} 分</td>
+            <td>v${q.version}</td>
+            <td>
+              <label class="switch-wrap">
+                <span class="switch">
+                  <input type="checkbox" ${q.enabled ? "checked" : ""} onchange="toggleQuestionEnabled('${q.id}', this.checked)" />
+                  <span class="slider"></span>
+                </span>
+                <span>${q.enabled ? "啟用" : "停用"}</span>
+              </label>
+            </td>
+            <td>
+              <button class="btn btn-sm" onclick="openQuestionModal('${q.id}')">編輯</button>
+              <button class="btn btn-sm btn-danger-soft" onclick="deleteQuestion('${q.id}')">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function onQuestionTypeChange() {
+      const type = document.getElementById("qTypeSelect").value;
+      document.getElementById("qSingleOptionsBox").style.display = type === "single" ? "block" : "none";
+      document.getElementById("qTfOptionsBox").style.display = type === "tf" ? "block" : "none";
+    }
+
+    function openQuestionModal(qId = null) {
+      const c = getCourse();
+      document.getElementById("editQuestionId").value = qId || "";
+      if (qId) {
+        const q = c.questions.find(x => x.id === qId);
+        document.getElementById("questionModalTitle").textContent = "編輯題庫題目（不影響歷史已交卷成績）";
+        document.getElementById("qTypeSelect").value = q.type;
+        document.getElementById("qScoreInput").value = q.score;
+        document.getElementById("qEnabledInput").checked = q.enabled;
+        document.getElementById("qStemInput").value = q.stem;
+        document.getElementById("qExplainInput").value = q.explain || "";
+        onQuestionTypeChange();
+        if (q.type === "single") {
+          document.getElementById("qOptA").value = q.options.A;
+          document.getElementById("qOptB").value = q.options.B;
+          document.getElementById("qOptC").value = q.options.C;
+          document.getElementById("qOptD").value = q.options.D;
+          document.querySelector(`input[name="qSingleAns"][value="${q.answer}"]`).checked = true;
+        } else {
+          document.querySelector(`input[name="qTfAns"][value="${q.answer}"]`).checked = true;
+        }
+      } else {
+        document.getElementById("questionModalTitle").textContent = "新增題庫題目";
+        document.getElementById("qTypeSelect").value = "single";
+        document.getElementById("qScoreInput").value = Math.round(100 / Math.max(1, c.examRule.drawCount));
+        document.getElementById("qEnabledInput").checked = true;
+        document.getElementById("qStemInput").value = "";
+        document.getElementById("qOptA").value = "";
+        document.getElementById("qOptB").value = "";
+        document.getElementById("qOptC").value = "";
+        document.getElementById("qOptD").value = "";
+        document.getElementById("qExplainInput").value = "";
+        document.querySelector('input[name="qSingleAns"][value="A"]').checked = true;
+        document.querySelector('input[name="qTfAns"][value="O"]').checked = true;
+        onQuestionTypeChange();
+      }
+      document.getElementById("questionModal").classList.add("open");
+    }
+
+    function saveQuestion() {
+      const type = document.getElementById("qTypeSelect").value;
+      const stem = document.getElementById("qStemInput").value.trim();
+      const score = parseInt(document.getElementById("qScoreInput").value, 10) || 20;
+      const enabled = document.getElementById("qEnabledInput").checked;
+      const explain = document.getElementById("qExplainInput").value.trim();
+      if (!stem) { showToast("請輸入題目敘述"); return; }
+
+      let options = null;
+      let answer = "O";
+      if (type === "single") {
+        options = {
+          A: document.getElementById("qOptA").value.trim(),
+          B: document.getElementById("qOptB").value.trim(),
+          C: document.getElementById("qOptC").value.trim(),
+          D: document.getElementById("qOptD").value.trim()
+        };
+        if (!options.A || !options.B || !options.C || !options.D) {
+          showToast("單選題請填寫完整 A–D 四個選項");
+          return;
+        }
+        answer = document.querySelector('input[name="qSingleAns"]:checked').value;
+      } else {
+        answer = document.querySelector('input[name="qTfAns"]:checked').value;
+      }
+
+      const c = getCourse();
+      const editId = document.getElementById("editQuestionId").value;
+      if (editId) {
+        const q = c.questions.find(x => x.id === editId);
+        q.type = type; q.stem = stem; q.options = options; q.answer = answer;
+        q.score = score; q.enabled = enabled; q.explain = explain; q.version += 1;
+        addAudit("B07 題庫設定", `修改題目「${stem.slice(0, 20)}...」（升版至 v${q.version}，保留歷史試卷快照）`);
+      } else {
+        c.questions.push({
+          id: "Q-" + Date.now(), type, stem, options, answer, score, explain, version: 1, enabled
+        });
+        addAudit("B07 題庫設定", `新增${type === "single" ? "單選題" : "是非題"}至「${c.name}」`);
+      }
+      closeModal("questionModal");
+      renderB07();
+      showToast("已儲存題目");
+    }
+
+    function toggleQuestionEnabled(qId, checked) {
+      const q = getCourse().questions.find(x => x.id === qId);
+      if (!q) return;
+      q.enabled = checked;
+      addAudit("B07 題庫設定", `題目「${q.stem.slice(0, 18)}...」狀態切換為：${checked ? "啟用" : "停用"}`);
+      renderB07();
+    }
+
+    function deleteQuestion(qId) {
+      const c = getCourse();
+      const q = c.questions.find(x => x.id === qId);
+      if (!q) return;
+      if (!confirm(`確定刪除題目「${q.stem.slice(0, 24)}...」？（已交卷之歷史測驗快照不受影響）`)) return;
+      c.questions = c.questions.filter(x => x.id !== qId);
+      addAudit("B07 題庫設定", `刪除題目「${q.stem.slice(0, 18)}...」`);
+      renderB07();
+      showToast("已刪除題目");
+    }
+
+    function openExamRuleModal() {
+      const r = getCourse().examRule;
+      document.getElementById("erDrawCount").value = r.drawCount;
+      document.getElementById("erDuration").value = r.durationMin;
+      document.getElementById("erShuffleQ").checked = r.shuffleQ;
+      document.getElementById("erShuffleOpt").checked = r.shuffleOpt;
+      document.getElementById("examRuleModal").classList.add("open");
+    }
+
+    function saveExamRule() {
+      const r = getCourse().examRule;
+      r.drawCount = Math.max(1, parseInt(document.getElementById("erDrawCount").value, 10) || 5);
+      r.durationMin = Math.max(5, parseInt(document.getElementById("erDuration").value, 10) || 60);
+      r.shuffleQ = document.getElementById("erShuffleQ").checked;
+      r.shuffleOpt = document.getElementById("erShuffleOpt").checked;
+      closeModal("examRuleModal");
+      addAudit("B07 題庫設定", `更新「${getCourse().name}」出題規則：隨機抽 ${r.drawCount} 題、時限 ${r.durationMin} 分鐘`);
+      renderB07();
+      showToast("已儲存測驗出題規則");
+    }
+
+    function openImportQuizModal() {
+      document.getElementById("importQuizModal").classList.add("open");
+    }
+
+    function demoImportQuestions() {
+      const c = getCourse();
+      c.questions.push(
+        {
+          id: "Q-IMP-" + Date.now(),
+          type: "tf",
+          stem: "學員於完課並通過雙門檻後，可於平台即時下載電子研習證明，系統亦將於隔日自動寄送通知信。",
+          options: null,
+          answer: "O",
+          score: 20,
+          explain: "即時下載與隔日自動寄信為獨立運作流程，並皆具狀態追蹤。",
+          version: 1,
+          enabled: true
+        },
+        {
+          id: "Q-IMP-" + (Date.now() + 1),
+          type: "single",
+          stem: "下列何者為政府機關推動開放文件格式（ODF）之常見副檔名？",
+          options: { A: ".odt / .ods / .odp", B: ".exe / .bat", C: ".tmp / .bak", D: ".mp3 / .wav" },
+          answer: "A",
+          score: 20,
+          explain: "ODF 標準可編輯格式包含文字檔 .odt、試算表 .ods 與簡報檔 .odp。",
+          version: 1,
+          enabled: true
+        }
+      );
+      closeModal("importQuizModal");
+      addAudit("B07 題庫匯入", `批次匯入 2 題示範試題至「${c.name}」`);
+      renderB07();
+      showToast("已成功匯入 2 題試題");
+    }
+
+    function exportQuizCsv() {
+      const c = getCourse();
+      const rows = [
+        ["課程編號", "課程名稱", "題型", "題目敘述", "選項A", "選項B", "選項C", "選項D", "標準答案", "配分", "版本", "發布狀態", "解析"],
+        ...c.questions.map(q => [
+          c.code, c.name, q.type === "single" ? "單選題" : "是非題", q.stem,
+          q.options ? q.options.A : "正確(O)",
+          q.options ? q.options.B : "錯誤(X)",
+          q.options ? q.options.C : "",
+          q.options ? q.options.D : "",
+          q.answer, q.score, `v${q.version}`, q.enabled ? "啟用" : "停用", q.explain || ""
+        ])
+      ];
+      downloadCsv(rows, `${c.code}_${c.name}_題庫清冊.csv`);
+      addAudit("B07 題庫匯出", `匯出「${c.name}」題庫清冊（共 ${c.questions.length} 題）`);
+      showToast("已匯出課程題庫清冊");
+    }
+
+    /* ======================== 通用工具與稽核 ======================== */
+    function downloadCsv(rows, filename) {
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openAuditModal() {
+      const box = document.getElementById("auditListContainer");
+      box.innerHTML = auditLogs.map(log => `
+        <div class="audit-item">
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:4px;">
+            <strong>${log.module}</strong>
+            <span style="color:var(--text-muted);font-size:12px;">${log.time}｜${log.actor}</span>
+          </div>
+          <div>${log.detail}</div>
+        </div>
+      `).join("");
+      document.getElementById("auditModal").classList.add("open");
+    }
+
+    function renderAll() {
+      const c = getCourse();
+      document.getElementById("globalPublishSwitch").checked = c.published;
+      document.getElementById("globalPublishLabel").textContent = c.published ? "課程已上架" : "課程已下架";
+      document.getElementById("auditCountBadge").textContent = auditLogs.length;
+      renderB02();
+      renderB03();
+      renderB06();
+      renderB07();
+    }
+
+    populateCourseSelector();
+    renderAll();
+  </script>
+</body>
+</html>

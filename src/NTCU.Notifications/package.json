@@ -1,0 +1,22 @@
+{
+  "name": "ntcu.notifications",
+  "version": "1.0.0",
+  "description": "Local Sonner notification integration for the Acorn administration UI",
+  "scripts": {
+    "build": "node build.mjs",
+    "verify:browser": "node verify-browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sonner": "2.0.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "esbuild": "0.28.2"
+  },
+  "private": true
+}

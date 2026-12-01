@@ -1,0 +1,12 @@
+{
+  "CourseId": 3,
+  "MediaId": "c917aa18-3d07-4e68-bcb4-5aa63573bfd2",
+  "State": "Ready",
+  "DurationSeconds": 15,
+  "QueueSurvivedRestart": true,
+  "HlsDecoded": true,
+  "AnonymousDenied": true,
+  "LogoutRevoked": true,
+  "AuditVerified": true,
+  "CompletedUtc": "2026-11-24T04:48:34.1786516Z"
+}

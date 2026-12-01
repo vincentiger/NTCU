@@ -72,7 +72,7 @@ public static class DownloadLibrary
         if(admin.Succeeded && admin.Principal is not null)
         {
             var id=AdminSecurity.MemberId(admin.Principal);
-            var account=id.HasValue?await db.Members.AsNoTracking().FirstOrDefaultAsync(m=>m.Id==id.Value && m.EmailVerified):null;
+            var account=id.HasValue?await AdminAccountEligibility.Members(db).AsNoTracking().FirstOrDefaultAsync(m=>m.Id==id.Value):null;
             if(account is not null)
                 roles=await store.GetAssignedRoleNames(account.Id,account.Email,AdminSecurity.BootstrapEmail(config));
         }

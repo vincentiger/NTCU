@@ -33,3 +33,9 @@
 #ntcu-featured-course-library button:focus-visible,#ntcu-featured-course-library input:focus-visible,#ntcu-featured-course-library select:focus-visible,#ntcu-featured-course-library a:focus-visible{outline:3px solid #1667c1;outline-offset:3px}
 @media(max-width:950px){.ntcu-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.ntcu-featured-head{display:block}.ntcu-featured-head h2{font-size:24px}.ntcu-go-calendar{display:inline-block;margin-top:12px}.ntcu-featured-tools{padding:12px}.ntcu-featured-grid{grid-template-columns:1fr;gap:21px}.ntcu-video-thumb{aspect-ratio:16/9}.ntcu-featured-category{flex:1 1 190px}}
+
+/* Show actual course covers without cropping their content. */
+.ntcu-video-thumb{padding:0;background:#52737e}
+.ntcu-video-thumb::after{display:none}
+.ntcu-video-cover{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.ntcu-video-label{background:rgba(16,31,41,.72);border-radius:4px;padding:4px 8px;font-size:14px}

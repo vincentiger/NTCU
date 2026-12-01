@@ -17,11 +17,11 @@ Spec: user-approved flow and simple login; reference v1.2 plan is context, not a
 - First slice grants administrator preview only. Learner enrollment delivery, resumable/chunk upload, captions, full five-role matrix and production operations remain separate work.
 
 ## Tasks
-- [ ] 1. Tests first: HTTP login/CSRF/access boundaries, create course/upload/status/grant/audit; token tampering/expiry; worker claim/lease/retry; real FFmpeg media fixture.
-- [ ] 2. Shared core + migration: move Models.cs into NTCU.Core preserving namespace; new media entities, append audit records, shared configuration.
-- [ ] 3. Web API/login: atomic course/audit creation, bounded validated uploads, grant issuance/retry, explicit ownership and permissions, first admin CLI.
-- [ ] 4. Worker/MediaHost: durable job claim + FFmpeg HLS, attempt fencing, direct protected media delivery.
-- [ ] 5. Acorn integration: real dashboard/courses/videos/audit panels, simple forms/status/errors, account and logout, HLS preview. Preserve other UI entries as explicitly not-connected.
+- [x] 1. Tests first: HTTP login/CSRF/access boundaries, create course/upload/status/grant/audit; token tampering/expiry; worker claim/lease/retry; real FFmpeg media fixture.
+- [x] 2. Shared core + migration: move Models.cs into NTCU.Core preserving namespace; new media entities, append audit records, shared configuration.
+- [x] 3. Web API/login: atomic course/audit creation, bounded validated uploads, grant issuance/retry, explicit ownership and permissions, first admin CLI.
+- [x] 4. Worker/MediaHost: durable job claim + FFmpeg HLS, attempt fencing, direct protected media delivery.
+- [x] 5. Acorn integration: real dashboard/courses/videos/audit panels, simple forms/status/errors, account and logout, HLS preview. Preserve other UI entries as explicitly not-connected.
 - [ ] 6. Verify: unit/integration negatives, SQL migration/build, real 3-process end-to-end including worker interruption recovery, desktop/mobile browser check, independent review and fixes.
 
 ## Review focus

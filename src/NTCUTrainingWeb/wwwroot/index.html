@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><link rel="icon" type="image/x-icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>原住民族教育師資線上研習平台｜Education Center</title>
 <meta name="description" content="原住民族教育師資線上研習課程，提供註冊、選課、影片學習、線上測驗與學習成果查詢。">
-<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/education-center.css?v=20261120-ai1"><link rel="stylesheet" href="/css/accessibility-mobile.css"><link rel="stylesheet" href="/css/course-survey-v2.css?v=20261122-history1"><script defer src="/js/app.js?v=20261122-player-fix2"></script>
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/education-center.css?v=20261120-ai1"><link rel="stylesheet" href="/css/accessibility-mobile.css"><link rel="stylesheet" href="/css/course-survey-v2.css?v=20261122-history1"><script defer src="/vendor/hls/hls.min.js"></script><script defer src="/js/managed-learning.js?v=20261201-presence-line"></script><link rel="stylesheet" href="admin-acorn-ecommerce/js/ntcu-notifications.css?v=20261130-public"><script defer src="admin-acorn-ecommerce/js/ntcu-notifications.js?v=20261130-public"></script><script defer src="/js/app.js?v=20261201-survey-design"></script>
 <link rel="stylesheet" href="/css/ai-assistant-widget.css?v=20261120-voice1">
 <link rel="stylesheet" href="/css/hero-title-no-frame.css?v=20261120_133715">
 <link rel="stylesheet" href="/css/educat-template.css?v=20261121-fade30">
@@ -21,7 +21,7 @@
 <script defer src="/js/course-player-layout-v5.js?v=20261122-5"></script>
   <link rel="stylesheet" href="/css/course-player-clean-v6.css?v=20261122-2" />
   <link rel="stylesheet" href="/css/course-player-polish-v7.css?v=20261122-1">
-  <link rel="stylesheet" href="/css/course-player-ui-v8.css?v=20261122-8">
+  <link rel="stylesheet" href="/css/course-player-ui-v8.css?v=20261201-watch-gate">
   <script defer src="/js/course-player-ui-v8.js?v=20261122-8"></script>
 
 <link rel="stylesheet" href="/css/exam-library.css?v=20261122-1">
@@ -29,31 +29,35 @@
 
 <link rel="stylesheet" href="/css/course-unified-library.css?v=20261122-1">
 <script defer src="/js/course-unified-library.js?v=20261122-1"></script>
-<link rel="stylesheet" href="/css/course-featured-library.css?v=20261123-1">
-<script defer src="/js/course-featured-library.js?v=20261123-1"></script>
+<link rel="stylesheet" href="/css/course-featured-library.css?v=20261201-covers">
+<script defer src="/js/course-featured-library.js?v=20261201-trial"></script>
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261127">
+<link rel="stylesheet" href="/css/home-course-sections.css?v=20261201-page-back">
 </head>
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
-<div class="topline"><div class="wrap topbar"><span>國立臺中教育大學｜原住民族教育師資線上研習課程網站</span><div class="header-actions"><span id="welcome" class="header-welcome hidden" aria-live="polite"></span><button id="loginNav" class="btn light" data-page="login">會員登入</button><button id="registerNav" class="btn primary" data-page="register">註冊帳號</button><button id="logoutNav" class="btn light hidden">登出</button></div></div></div>
+<div class="topline"><div class="wrap topbar"><div class="home-online-status" aria-label="目前網站與影音服務狀態"><span title="依已驗證的播放心跳統計，同一會員不重複計算；中斷後約 10 秒移除">觀看影片：<strong id="watchingCount">讀取中</strong></span><span class="presence-divider" aria-hidden="true">／</span><span title="最近 2 分鐘活躍人數，包含訪客">目前在線：<strong id="onlineCount">讀取中</strong></span><span id="mediaServiceStatus" class="media-service-state is-unknown"><i aria-hidden="true"></i><span>影音服務狀態確認中</span></span></div><div class="header-actions"><span id="welcome" class="header-welcome hidden" aria-live="polite"></span><button id="loginNav" class="btn light" data-page="login"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="7" r="4"/><path d="M7 21v-2a7 7 0 0 1 14 0v2H7M2 11h7M5 8l3 3-3 3"/></svg><span>會員登入</span></button><button id="registerNav" class="btn primary" data-page="register"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="7" r="4"/><path d="M3 21v-2a7 7 0 0 1 10-6M18 14v8M14 18h8"/></svg><span>註冊帳號</span></button><button id="logoutNav" class="btn light hidden" type="button" title="登出" aria-label="登出"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/><path d="m18 9 4 4"/><path d="m22 9-4 4"/></svg></button></div></div></div>
 <header class="header" id="page-top" tabindex="-1"><div class="wrap headrow">
 <button class="brand ntcu-brand" data-page="home" aria-label="返回首頁"><img class="brand-logo" src="/images/ntcu-cis2.png?v=20261121-restored" alt="國立臺中教育大學" width="455" height="99"><span><strong>原住民族教育師資研習平台</strong><small>INDIGENOUS EDUCATION · ONLINE LEARNING</small></span></button>
 <div class="header-meta" aria-hidden="true"><span class="meta-badge">✦</span><span><b>師資專業成長</b><small>線上研習與學習歷程</small></span></div>
 
-<nav class="navbar" aria-label="網站主選單"><div class="wrap"><button type="button" id="mobileMenuToggle" class="mobile-menu-toggle" aria-controls="nav" aria-expanded="false">開啟選單</button><div class="menu" id="nav"><button data-page="home" class="on">首頁</button><button data-page="news">公告資訊</button><button data-page="courses">選課專區</button><button data-page="mine">我的課程</button><button data-page="progress">學習數據</button><button data-page="survey">滿意度問卷</button><button data-page="faq">常見問答</button><button data-page="assistant">AI 助理</button><button data-page="downloads">下載區</button><button data-page="contact">與我們聯絡</button><button data-page="profile">個人資料</button></div></div></nav></div></header>
+<nav class="navbar" aria-label="網站主選單"><div class="wrap"><button type="button" id="mobileMenuToggle" class="mobile-menu-toggle" aria-controls="nav" aria-expanded="false">開啟選單</button><div class="menu" id="nav"><button data-page="home" class="on">首頁</button><button data-page="news">公告資訊</button><button data-page="courses">選課專區</button><button data-page="mine">我的課程</button><button data-page="progress">學習數據</button><button data-page="survey">滿意度問卷</button><button data-page="faq">常見問答</button><button data-page="downloads">下載區</button><button data-page="contact">與我們聯絡</button><button data-page="profile">個人資料</button></div></div></nav></div></header>
 
+<button id="siteBackButton" class="site-back-button" type="button" data-site-back hidden aria-label="回上一頁">← 回上一頁</button>
 <main id="main" class="wrap" tabindex="-1"><div id="app"></div></main>
 <footer class="site-footer" aria-label="網站頁尾">
  <div class="wrap footer-columns">
-  <section aria-labelledby="footer-platform"><h2 id="footer-platform">原住民族教育師資研習平台</h2><p>國立臺中教育大學<br>原住民族教育線上研習</p><p>串連文化理解、專業研習與數位學習。</p></section>
+  <section aria-labelledby="footer-platform"><h2 id="footer-platform">原住民族教育師資研習平台</h2><p>國立臺中教育大學<br>原住民族教育線上研習</p><p>串連文化理解、專業研習與數位學習。</p><a class="footer-site-qr" href="https://www.volx.com.tw:2083/ntcu/" aria-label="掃描或點擊開啟研習平台網站"><img src="images/ntcu-site-qr.png" width="120" height="120" alt="研習平台網站 QR Code" loading="lazy"><span>掃描開啟網站</span></a></section>
   <nav aria-labelledby="footer-services"><h3 id="footer-services">網站服務</h3><ul><li><a href="/">首頁</a></li><li><a href="/?help=news">公告資訊</a></li><li><a href="/?help=courses">選課專區</a></li><li><a href="/?help=assistant">AI 助理</a></li></ul></nav>
   <nav aria-labelledby="footer-learning"><h3 id="footer-learning">學習支援</h3><ul><li><a href="/?help=mine">我的課程</a></li><li><a href="/?help=progress">學習數據</a></li><li><a href="/?help=faq">常見問答</a></li><li><a href="/?help=downloads">下載專區</a></li></ul></nav>
-  <nav aria-labelledby="footer-information"><h3 id="footer-information">網站資訊</h3><ul><li><a href="/sitemap">網站地圖</a></li><li><a href="/accessibility">無障礙使用說明</a></li><li><a href="/privacy">隱私權與個資保護政策</a></li><li><a href="/?help=contact">聯絡我們</a></li></ul></nav>
+  <nav aria-labelledby="footer-information"><h3 id="footer-information">網站資訊</h3><ul><li><a href="/sitemap">網站地圖</a></li><li><a href="/accessibility">無障礙使用說明</a></li><li><a href="/privacy">隱私權與個資保護政策</a></li><li><a href="information/platform-technology.html" data-platform-technology aria-haspopup="dialog">技術說明</a></li><li><a href="/?help=contact">聯絡我們</a></li></ul></nav>
  </div>
  <div class="wrap"><div class="footer-bottom"><p class="footer-status">無障礙網頁 AA 等級設計目標</p><p>本網站尚未宣稱取得無障礙標章，相關檢測與人工驗收待完成。</p><p>承辦窗口、服務電話、電子郵件與維護單位資訊：待承辦單位確認公布。</p><p>© 國立臺中教育大學｜原住民族教育師資研習平台</p><div class="footer-top-link"><a href="#page-top" data-back-to-top>回到頁首 ↑</a></div></div></div>
 </footer>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script defer src="/js/ai-assistant-widget.js?v=20261121-voice-available2"></script>
   <script defer src="/js/course-player-clean-v6.js?v=20261122-2"></script>
+<script defer src="/js/home-hero-video.js?v=20261130-footer-tech"></script><script defer src="/js/login-intro-video.js?v=20261130-mine"></script><script defer src="/js/course-reminders.js?v=20261130-dialog"></script><script defer src="/js/calendar-course-picker.js?v=20261130-enrolled"></script><script defer src="js/online-presence.js?v=20261201-live-capacity"></script><script defer src="js/course-trial.js?v=20261201-1"></script>
 </body></html>
 
 

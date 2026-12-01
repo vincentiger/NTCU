@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html data-footer="true" lang="zh-Hant">
+<html class="pipeline-locked" data-footer="true" lang="zh-Hant">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, maximum-scale=1" name="viewport"/>
@@ -15,11 +15,11 @@
 <link href="img/favicon/apple-touch-icon-120x120.png" rel="apple-touch-icon-precomposed" sizes="120x120"/>
 <link href="img/favicon/apple-touch-icon-76x76.png" rel="apple-touch-icon-precomposed" sizes="76x76"/>
 <link href="img/favicon/apple-touch-icon-152x152.png" rel="apple-touch-icon-precomposed" sizes="152x152"/>
-<link href="img/favicon/favicon-196x196.png" rel="icon" sizes="196x196" type="image/png"/>
-<link href="img/favicon/favicon-96x96.png" rel="icon" sizes="96x96" type="image/png"/>
-<link href="img/favicon/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
-<link href="img/favicon/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
-<link href="img/favicon/favicon-128.png" rel="icon" sizes="128x128" type="image/png"/>
+
+
+
+
+
 <meta content=" " name="application-name"/>
 <meta content="#FFFFFF" name="msapplication-TileColor"/>
 <meta content="img/favicon/mstile-144x144.png" name="msapplication-TileImage"/>
@@ -48,6 +48,9 @@
 
 <link rel="stylesheet" href="css/ntcu-sidebar-brand.css?v=20261123-v13" />
 <script defer src="js/ntcu-bottom-tools.js?v=20261123-v12"></script>
+<link rel="stylesheet" href="css/ntcu-pipeline.css?v=20261201-group-anchor" /><link rel="stylesheet" href="css/ntcu-course-management.css?v=20261201-group-anchor">
+<link rel="stylesheet" href="css/ntcu-surveys.css?v=20261201-survey-charts"><link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261127">
+<link rel="stylesheet" href="js/ntcu-notifications.css?v=20261129-upload-info-icon">
 </head>
 <body>
 <div id="root">
@@ -67,6 +70,7 @@
 
 <div class="name">您好　系統管理員</div>
 </a>
+<button class="pipeline-logout-side" id="pipeline-logout" type="button" title="登出" aria-label="登出"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/><path d="m18 9 4 4"/><path d="m22 9-4 4"/></svg></button>
 <div class="dropdown-menu dropdown-menu-end user-menu wide">
 <div class="row mb-3 ms-0 me-0">
 <div class="col-12 ps-1 mb-2">
@@ -222,7 +226,7 @@
 <!-- Icons Menu End -->
 <!-- Menu Start -->
 <div class="menu-container flex-grow-1">
-<ul class="menu" id="menu"><li><a data-panel="dashboard" href="#dashboard"><i class="icon" data-acorn-icon="shop" data-acorn-size="18"></i><span class="label">管理總覽</span></a></li><li><a data-panel="courses" href="#courses"><i class="icon" data-acorn-icon="book-open" data-acorn-size="18"></i><span class="label">課程管理</span></a></li><li><a data-panel="videos" href="#videos"><i class="icon" data-acorn-icon="play" data-acorn-size="18"></i><span class="label">影音教材</span></a></li><li><a data-panel="students" href="#students"><i class="icon" data-acorn-icon="user" data-acorn-size="18"></i><span class="label">學員管理</span></a></li><li><a data-panel="exams" href="#exams"><i class="icon" data-acorn-icon="check-circle" data-acorn-size="18"></i><span class="label">線上測驗</span></a></li><li><a data-panel="surveys" href="#surveys"><i class="icon" data-acorn-icon="message" data-acorn-size="18"></i><span class="label">滿意度問卷</span></a></li><li><a data-panel="certificates" href="#certificates"><i class="icon" data-acorn-icon="badge" data-acorn-size="18"></i><span class="label">學習成果與證明</span></a></li><li><a data-panel="reports" href="#reports"><i class="icon" data-acorn-icon="chart-4" data-acorn-size="18"></i><span class="label">統計報表</span></a></li><li><a data-panel="roles" href="#roles"><i class="icon" data-acorn-icon="gear" data-acorn-size="18"></i><span class="label">角色與稽核</span></a></li></ul>
+<ul class="menu" id="menu"><li><a data-panel="dashboard" href="#dashboard"><i class="icon" data-acorn-icon="shop" data-acorn-size="18"></i><span class="label">管理總覽</span></a></li><li><a data-panel="courses" href="#courses"><i class="icon" data-acorn-icon="book-open" data-acorn-size="18"></i><span class="label">課程管理</span></a></li><li><a data-panel="videos" href="#videos"><i class="icon" data-acorn-icon="play" data-acorn-size="18"></i><span class="label">影音教材</span></a></li><li class="ntcu-other-group ntcu-learner-group"><a href="#" role="button" id="ntcu-learner-toggle" class="ntcu-group-toggle" aria-expanded="false" aria-controls="ntcu-learner-menu"><i class="icon" data-acorn-icon="user" data-acorn-size="18"></i><span class="label">學員管理</span></a><ul id="ntcu-learner-menu" class="ntcu-group-menu" hidden><li><a data-panel="students" href="#students">學員基本資料</a></li><li><a data-panel="enrollments" href="#enrollments">學員選課維護管理</a></li><li><a data-panel="hours" href="#hours">學員線上修課時數管理</a></li><li><a data-panel="certificates" href="#certificates">學員完成課程認證管理</a></li><li><a data-panel="attempts" href="#attempts">學員線上考試歷程維護</a></li><li><a data-panel="certificate-mail" href="#certificate-mail">發送研習證明MAIL給學員</a></li><li><a data-panel="audit" href="#audit">循跡紀錄查詢</a></li></ul></li><li><a data-panel="exams" href="#exams"><i class="icon" data-acorn-icon="check-circle" data-acorn-size="18"></i><span class="label">線上測驗</span></a></li><li><a data-panel="surveys" href="#surveys"><i class="icon" data-acorn-icon="message" data-acorn-size="18"></i><span class="label">滿意度問卷</span></a></li><li><a data-panel="reports" href="#reports"><i class="icon" data-acorn-icon="chart-4" data-acorn-size="18"></i><span class="label">統計報表</span></a></li><li class="ntcu-other-group"><a href="#" role="button" id="ntcu-other-toggle" class="ntcu-group-toggle" aria-expanded="false" aria-controls="ntcu-other-menu"><i class="icon" data-acorn-icon="folder" data-acorn-size="18"></i><span class="label">其他管理</span></a><ul id="ntcu-other-menu" class="ntcu-group-menu" hidden><li><a data-panel="classifications" href="#classifications">分類管理</a></li><li><a data-panel="teachers" href="#teachers">教師管理</a></li><li><a data-panel="organizations" href="#organizations">單位管理</a></li><li><a data-panel="tags" href="#tags">標籤管理</a></li></ul></li><li><a data-panel="roles" href="#roles"><i class="icon" data-acorn-icon="gear" data-acorn-size="18"></i><span class="label">角色與稽核</span></a></li></ul>
 </div>
 <!-- Menu End -->
 <!-- Mobile Buttons Start -->
@@ -238,23 +242,7 @@
 <div class="nav-shadow"></div>
 </div>
 <main>
-<div class="container" id="ntcu-admin-main">
-<div class="page-title-container"><div class="row"><div class="col-12"><h1 class="mb-0 pb-0 display-4" id="ntcu-page-title">歡迎回來，管理員！</h1><p class="text-muted mt-2">原住民族教育師資研習平台｜管理總覽 · 展示資料</p></div></div></div>
-<div id="ntcu-dashboard-panel">
-<div class="mb-3 d-flex justify-content-between align-items-center"><h2 class="small-title mb-0">今日研習概況</h2><span class="badge bg-light text-primary">展示版 · 已登入情境</span></div>
-<div class="row g-2 mb-5" id="ntcu-stats"></div>
-<div class="row g-3 mb-4">
-<section class="col-12 col-xl-6"><h2 class="small-title">近期研習活動</h2><div class="card"><div class="card-body" id="ntcu-recent"></div></div></section>
-<section class="col-12 col-xl-6"><h2 class="small-title">研習參與趨勢</h2><div class="card"><div class="card-body"><div style="height:270px"><canvas aria-label="一月至六月參與人次圖表" id="ntcu-chart" role="img"></canvas></div></div></div></section>
-</div>
-<div class="row g-3 mb-4"><section class="col-12 col-xl-6"><h2 class="small-title">熱門研習課程</h2><div class="card"><div class="card-body" id="ntcu-popular"></div></div></section><section class="col-12 col-xl-6"><h2 class="small-title">待處理項目</h2><div class="card"><div class="card-body" id="ntcu-todos"></div></div></section></div>
-</div>
-<div hidden="" id="ntcu-list-panel">
-<div class="card mb-4"><div class="card-body"><div class="row g-3 align-items-end"><div class="col-12 col-lg-5"><label class="form-label" for="ntcu-keyword">關鍵字查詢</label><input class="form-control" id="ntcu-keyword" placeholder="搜尋名稱、編號或關鍵字" type="search"/></div><div class="col-6 col-lg-3"><label class="form-label" for="ntcu-filter">狀態篩選</label><select class="form-select" id="ntcu-filter"><option value="">全部狀態</option><option value="啟用">啟用</option><option value="進行中">進行中</option><option value="已完成">已完成</option><option value="待審核">待審核</option><option value="草稿">草稿</option></select></div><div class="col-6 col-lg-4 d-flex justify-content-end gap-2"><button class="btn btn-outline-primary" id="ntcu-reset" type="button">重新整理</button><button class="btn btn-primary" id="ntcu-add" type="button">＋ 新增資料</button></div></div></div></div>
-<div class="card"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="small-title mb-0" id="ntcu-list-title">資料清單</h2><span class="text-muted small" id="ntcu-count"></span></div><div class="table-responsive"><table aria-label="管理資料清單" class="table table-hover align-middle"><thead id="ntcu-thead"></thead><tbody id="ntcu-tbody"></tbody></table></div><div class="text-center text-muted py-4" hidden="" id="ntcu-empty">沒有符合條件的資料</div></div></div>
-</div>
-<p class="text-muted mt-4 mb-5 small">目前為 UI 展示版。搜尋、篩選、編輯預覽使用示範資料，不會更動正式課程、會員或權限。</p>
-</div></main>
+<div class="container pipeline-auth" id="ntcu-admin-main"><p role="status">正在載入登入表單…</p><noscript>請啟用 JavaScript 以登入管理後台。</noscript></div></main>
 <!-- Layout Footer Start -->
 <footer></footer>
 <!-- Layout Footer End -->
@@ -588,5 +576,8 @@
 <script src="js/common.js"></script>
 <script src="js/scripts.js"></script>
 <!-- Page Specific Scripts End -->
-<script src="js/ntcu-ecommerce-adapt.js"></script></body>
+<script src="/vendor/hls/hls.min.js"></script><script src="js/ntcu-catalog.js?v=20261129-upload-info-icon"></script>
+    <script src="js/ntcu-notifications.js?v=20261129-upload-info-icon"></script><script src="js/ntcu-directory.js?v=20261128-tags"></script><script src="js/ntcu-course-management.js?v=20261201-exam-pager"></script><script src="js/ntcu-surveys.js?v=20261201-survey-charts"></script><script src="js/ntcu-students.js?v=20261201-learner-status"></script><script src="js/ntcu-audit.js?v=20261201-learner-menu"></script><script src="js/ntcu-certificates.js?v=20261201-learner-menu"></script><script src="js/ntcu-learners.js?v=20261201-learner-menu2"></script>
+<script src="js/ntcu-pipeline.js?v=20261201-group-anchor"></script></body>
 </html>
+

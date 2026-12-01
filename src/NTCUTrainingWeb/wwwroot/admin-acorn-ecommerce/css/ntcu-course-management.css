@@ -1,0 +1,96 @@
+.cm-workspace{--cm-toolbar-height:126px;padding-top:var(--cm-content-offset,calc(var(--cm-toolbar-height) + 16px));padding-bottom:100px}.cm-toolbar{position:fixed;top:var(--pipeline-header-height,96px);left:var(--pipeline-frame-left);width:var(--pipeline-frame-width);z-index:99;background:var(--background,#f8f8f8);border-bottom:1px solid var(--separator,#e3e7ed);padding:12px 0 0}html[data-mobile=true] .cm-toolbar,html[data-placement=horizontal] .cm-toolbar{top:calc(var(--nav-size-slim,64px) + var(--pipeline-header-height,96px))}
+.cm-course-row,.cm-current,.cm-actions,.cm-attach,.cm-checks{display:flex;gap:12px;align-items:center}.cm-course-row{justify-content:space-between;flex-wrap:wrap}.cm-current{flex:1;min-width:200px;white-space:nowrap;font-size:12px}.cm-current select{max-width:600px}.cm-actions{justify-content:flex-end;flex-wrap:wrap}.cm-workspace .cm-actions button{margin:0}.cm-tabs{display:flex;gap:6px;margin-top:12px;overflow:auto}.cm-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;padding:12px 18px;color:var(--body);white-space:nowrap;text-align:left;flex:1;font-weight:600}.cm-tabs button[aria-selected=true]{border-bottom-color:var(--primary);background:var(--foreground,#fff);color:var(--primary)}.cm-tabs small{display:block;font-size:10px;font-weight:400;opacity:.7;margin-bottom:4px}
+.cm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.cm-kpi{background:var(--foreground,#fff);border:1px solid var(--separator,#e3e7ed);border-radius:12px;padding:18px}.cm-kpi>span{font-size:12px;color:var(--muted)}.cm-kpi strong{display:block;font-size:23px;margin:8px 0}.cm-kpi small{display:block;color:var(--muted);font-size:11px}.cm-card{padding:24px;margin-bottom:20px;border:1px solid var(--separator,#e3e7ed)}.cm-card header{border-bottom:1px solid var(--separator,#e3e7ed);margin-bottom:20px;padding-bottom:14px}.cm-card h2{font-size:18px;margin:0 0 6px}.cm-card header p{font-size:12px;color:var(--muted);margin:0}.cm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}.cm-wide{grid-column:1/-1}.cm-field{display:flex;flex-direction:column;gap:7px;margin:0;min-width:0}.cm-field>span,.cm-field legend{font-size:13px;font-weight:600}.cm-field legend{float:none;width:auto;margin-bottom:7px}.cm-extra{padding:18px;background:var(--background,#f8fafc);border-radius:8px}.cm-extra[hidden]{display:none}.cm-check{display:flex;align-items:center;gap:8px}.cm-workspace input[type=checkbox]{accent-color:var(--primary)}
+.cm-attachments{display:grid;grid-template-columns:180px 1fr;gap:24px;margin-top:24px;border-top:1px solid var(--separator,#eee);padding-top:24px}.cm-attachments .cm-field{margin-bottom:14px}.cm-cover{background:var(--background,#f3f5f9);border:1px dashed var(--separator,#ddd);border-radius:10px;min-height:130px;display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden}.cm-cover img{width:100%;max-height:220px;object-fit:contain}.cm-footer{position:fixed;bottom:0;left:var(--pipeline-frame-left);width:var(--pipeline-frame-width);z-index:100;display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding:16px 24px;background:var(--foreground,#fff);border-top:1px solid var(--separator,#ddd);box-shadow:0 -4px 15px #00000006}.cm-section-actions{margin:0 0 18px}
+.cm-chapter summary{display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:20px}.cm-number{background:var(--primary);color:white;border-radius:8px;padding:8px 13px}.cm-video{margin-top:18px;padding:20px;background:var(--background,#f8fafc);border:1px solid var(--separator,#e3e7ed);border-radius:10px}.cm-video-title{display:flex;align-items:center;gap:14px;margin-bottom:16px}.cm-video-title>span{color:var(--primary);font-size:25px}.cm-video-title small,.cm-workspace td small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.cm-attach{margin-top:18px}.cm-attach select{flex:1}.cm-empty{padding:40px;text-align:center}.cm-filters{display:flex;gap:12px;margin:18px 0}.cm-filters select{max-width:180px}.cm-workspace .table{margin-top:20px}.cm-workspace th{font-size:12px;white-space:nowrap}.cm-workspace td{vertical-align:middle}.cm-badge{background:#fff3d9;color:#8e6500;border-radius:5px;padding:4px 8px;white-space:nowrap}.cm-badge.on{background:#dff4e6;color:#176a3a}.cm-audit{padding:14px 0;border-bottom:1px solid var(--separator,#ddd)}.cm-audit pre{white-space:pre-wrap;overflow-wrap:anywhere}.cm-workspace[aria-busy=true] .cm-footer button{pointer-events:none;opacity:.5}.cm-notice{position:relative;z-index:2}
+@media(max-width:900px){.cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-tabs button{padding:10px}.cm-card{padding:18px}.cm-course-row{gap:8px}.cm-current{flex-basis:100%}}@media(max-width:576px){.cm-grid{grid-template-columns:1fr}.cm-attachments{grid-template-columns:1fr}.cm-cover{max-width:200px}.cm-tabs button{font-size:11px;padding:8px}.cm-actions{gap:6px}.cm-footer{padding:12px}.cm-kpi{padding:12px}.cm-kpi strong{font-size:19px}.cm-filters{flex-direction:column}}
+
+.cm-list-toolbar {padding-bottom:14px;}
+.cm-list-toolbar h2 {margin:0 0 4px;font-size:20px;}
+#cm-selection {font-size:12px;color:var(--muted);}
+.cm-list-filters {display:flex;align-items:flex-end;gap:16px;margin-top:16px;}
+.cm-list-filters label {display:flex;flex-direction:column;gap:6px;margin:0;}
+.cm-list-filters label:first-child {flex:1;}
+.cm-list-filters select {min-width:160px;}
+.cm-list-card {padding:0 18px;}
+.cm-course-table th,.cm-course-table td {padding:16px 12px;}
+.cm-course-table tbody tr:nth-child(even) {background:var(--background,#f8fafb);}
+.cm-course-table tbody tr.cm-row-selected {background:#e4f4eb;}
+.cm-course-table a {font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.cm-course-table input[type=checkbox] {width:17px;height:17px;cursor:pointer;}
+.cm-workspace[aria-busy=true] .cm-list-toolbar,.cm-workspace[aria-busy=true] .cm-course-table {pointer-events:none;opacity:.65;}
+@media(max-width:576px){.cm-list-filters{flex-wrap:wrap;gap:10px}.cm-list-filters label:first-child{flex-basis:100%}.cm-list-toolbar .cm-actions{margin-left:auto}.cm-list-card{padding:0 8px}}
+
+.cm-tabs button:disabled {color:#a8adb3;background:transparent;border-bottom-color:transparent;cursor:not-allowed;opacity:.55;}
+.cm-course-row>.cm-actions:only-child {margin-left:auto;}
+.pipeline-logout-icon {display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:8px;}
+
+.cm-create-title {margin:0;font-size:20px;font-weight:700;color:var(--primary,#1b9e62);}
+.cm-classification-label {display:flex;align-items:center;justify-content:flex-start;gap:6px;min-height:36px;}
+.cm-classification-label label {font-weight:600;margin:0;}
+.cm-classification-row {margin-bottom:4px;}
+.pipeline-logout-icon {border:0!important;background:transparent!important;box-shadow:none!important;color:var(--primary,#1b9e62)!important;}
+.pipeline-logout-icon:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
+.pipeline-logout-icon:hover,
+.pipeline-logout-icon:focus-visible,
+.pipeline-logout-icon:active {background:var(--primary,#1b9e62)!important;color:#fff!important;}
+.pipeline-logout-icon svg {stroke:currentColor!important;}
+.pipeline-logout-icon:focus-visible {outline-color:var(--primary,#1b9e62);}
+
+#ntcu-admin-main .cm-footer button:focus-visible {
+  outline:2px solid var(--primary,#1b9e62)!important;
+  outline-offset:3px;
+  box-shadow:0 0 0 4px var(--foreground,#fff)!important;
+}
+
+/* Single-column course entry, with space around focused mobile controls. */
+#cm-basic-form .cm-grid,#cm-basic-form .cm-attachments,#cm-basic-form .course-open-range {grid-template-columns:minmax(0,1fr);}
+#cm-basic-form .course-open-range {display:grid;}
+#cm-basic-form .course-open-separator {display:none;}
+#cm-basic-form input,#cm-basic-form select,#cm-basic-form textarea {scroll-margin-top:180px;scroll-margin-bottom:110px;}
+@media(max-width:576px){#cm-basic-form input,#cm-basic-form select,#cm-basic-form textarea{font-size:16px;min-height:44px}#cm-basic-form input[type=checkbox]{min-height:20px;width:20px;height:20px}#cm-basic-form .cm-checks{flex-wrap:wrap}#cm-basic-form .cm-checks label{min-height:44px;display:flex;align-items:center;gap:6px}}
+
+#ntcu-other-menu[hidden],#ntcu-learner-menu[hidden]{display:none!important}#menu #ntcu-other-menu,#menu #ntcu-learner-menu{position:static!important;padding-left:24px;list-style:none;height:auto;opacity:1;visibility:visible;transform:none}#menu #ntcu-other-menu a,#menu #ntcu-learner-menu a{padding:10px 16px;font-size:13px}
+.cm-unit-select{margin:0;min-width:0}.cm-unit-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cm-unit-chip{display:inline-flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:#e4f4eb;color:#176a3a}.cm-unit-chip button{border:0;background:transparent;color:inherit;min-width:28px;min-height:28px}.cm-directory-add{align-self:center}.cm-unit-select select{width:100%}
+
+/* Data-entry dialogs must not inherit the horizontal help-dialog form. */
+.cm-directory-dialog {padding:24px;}
+.cm-directory-dialog form {display:block;}
+.cm-directory-dialog form>label {display:flex;flex-direction:column;gap:8px;width:100%;margin:0;font-weight:600;}
+.cm-directory-dialog input {width:100%;min-height:44px;font-size:16px;}
+.cm-directory-dialog input:focus {border:1px solid var(--primary,#1b9e62);outline:none;box-shadow:none;}
+.cm-directory-dialog form>p {margin:8px 0 0;color:var(--danger,#b42318);}
+.cm-directory-dialog form>p:empty {display:none;}
+.cm-directory-dialog .cm-actions {display:flex;justify-content:flex-end;gap:12px;margin-top:24px;}
+.cm-directory-dialog .cm-actions button {min-width:76px;min-height:40px;margin:0;}
+
+.cm-classification-label > button.btn {flex:0 0 auto;margin:0;padding:4px 8px;min-width:32px;min-height:36px;line-height:1;}
+.cm-classification-label > label,.cm-classification-label > span {flex:0 1 auto;width:auto;margin:0;}
+
+#ntcu-other-toggle,#menu #ntcu-other-menu a,#menu #ntcu-other-menu a:visited,#menu #ntcu-other-menu a:hover,#menu #ntcu-other-menu a:focus,#menu #ntcu-other-menu a.active,#ntcu-learner-toggle,#menu #ntcu-learner-menu a,#menu #ntcu-learner-menu a:visited,#menu #ntcu-learner-menu a:hover,#menu #ntcu-learner-menu a:focus,#menu #ntcu-learner-menu a.active{color:#fff!important;}
+#menu #ntcu-other-menu:not([hidden]),#menu #ntcu-learner-menu:not([hidden]){display:block!important;}
+#menu #ntcu-other-menu a:hover,#menu #ntcu-other-menu a.active,#menu #ntcu-learner-menu a:hover,#menu #ntcu-learner-menu a.active{background:#ffffff20;border-radius:12px;}
+
+
+.cm-chapter-selector{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}.cm-chapter-selector>label{flex:1;min-width:0}.cm-chapter-order{background:var(--foreground,#fff);border:1px solid var(--separator,#eee);border-radius:12px;padding:16px}.cm-chapter-order[hidden]{display:none}.cm-order-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.cm-order-row>span{overflow-wrap:anywhere;min-width:0}.cm-order-row .cm-actions{flex-shrink:0}@media(max-width:576px){.cm-order-row{flex-wrap:wrap}.cm-order-row .cm-actions{margin-left:auto}}
+
+
+.cm-upload-targets{margin:0 0 24px;padding:18px;border:1px solid var(--separator,#eee);border-radius:12px}.cm-upload-targets legend{float:none;width:auto;font-size:15px;font-weight:600}.cm-upload-chapters{display:grid;gap:12px;margin:16px 0 0;padding-left:20px}.cm-upload-chapters label:has(input:disabled){opacity:.5}#cm-upload-progress{width:100%;height:14px;accent-color:var(--primary,#1aa363)}#cm-upload-status{margin:12px 0;overflow-wrap:anywhere}#cm-media-states{margin-top:18px}
+
+.cm-media-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--separator,#eee)}.cm-media-row:last-child{border-bottom:0}.cm-media-row>div:first-child{min-width:0;overflow-wrap:anywhere}.cm-media-row small{display:block;color:var(--muted);margin:6px 0}.cm-media-row .cm-actions{flex-shrink:0}@media(max-width:576px){.cm-media-row{flex-wrap:wrap}.cm-media-row .cm-actions{width:100%}}
+
+
+/* 線上測驗列表：表格自帶捲軸，表頭固定；分頁列固定在卡片底部 */
+.cm-exam-card {display:flex;flex-direction:column;padding:0;overflow:hidden;}
+.cm-exam-scroll {overflow:auto;padding:0 18px;}
+.cm-exam-scroll thead th {position:sticky;top:0;z-index:1;background:var(--foreground,#fff);box-shadow:inset 0 -1px 0 var(--separator,#dee2e6);}
+.cm-exam-scroll td small {display:block;color:var(--muted,#8a8a8a);font-size:12px;}
+.cm-pager {flex:none;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px 20px;padding:12px 18px;border-top:1px solid var(--separator,#dee2e6);background:var(--foreground,#fff);}
+.cm-pager-info {margin-right:auto;color:var(--muted,#6c757d);}
+.cm-pager-size {display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.cm-pager-size select {width:auto;}
+.cm-pager-pages {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.cm-pager-pages .btn {min-width:40px;padding:6px 12px;}
+.cm-pager-gap {padding:0 4px;color:var(--muted,#6c757d);}
+@media(max-width:576px){.cm-exam-scroll{padding:0 8px}.cm-pager-info{flex-basis:100%}}
+#menu .ntcu-group-toggle.active{background:#ffffff20}

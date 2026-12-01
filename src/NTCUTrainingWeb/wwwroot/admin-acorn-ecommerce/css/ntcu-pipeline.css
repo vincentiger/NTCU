@@ -1,0 +1,162 @@
+.pipeline-dialog {border:0;border-radius:var(--border-radius-lg,12px);padding:1.5rem;width:min(760px,calc(100vw - 32px));max-height:90vh;overflow:auto;color:var(--body,#333);background:var(--foreground,#fff);box-shadow:0 16px 60px #0003;}
+.pipeline-dialog::backdrop {background:#0008;}
+.pipeline-pre {white-space:pre-wrap;overflow-wrap:anywhere;max-width:440px;}
+#ntcu-admin-main .table td {max-width:380px;overflow-wrap:anywhere;}
+@media(max-width:576px){.pipeline-dialog{padding:1rem;}#ntcu-admin-main .display-4{font-size:1.65rem;}}
+/* Login stays in the existing Acorn content region. */
+#ntcu-admin-main.pipeline-auth {min-height:calc(100dvh - 140px);display:flex;justify-content:center;align-items:center;padding:40px 24px;}
+.pipeline-auth-panel {width:100%;max-width:360px;}
+.pipeline-auth-panel h1 {font-size:1.65rem;margin-bottom:12px;}
+.pipeline-auth-panel label {display:block;margin:20px 0 8px;font-weight:600;}
+.pipeline-auth-panel input {min-height:46px;}
+.pipeline-auth-panel #pipeline-login-error {color:var(--danger,#b42318);margin:16px 0;min-height:24px;}
+.pipeline-auth-links {display:flex;justify-content:flex-end;margin-top:10px;}
+.pipeline-locked #menu a,.pipeline-locked #nav .user-container a,.pipeline-locked #nav .menu-icons a {opacity:.52;cursor:not-allowed;pointer-events:none;}
+.pipeline-locked #menu a.active {background:transparent;}
+.pipeline-locked #nav .dropdown-menu {display:none!important;}
+@media(max-width:576px){#ntcu-admin-main.pipeline-auth{min-height:calc(100dvh - 110px);padding:28px 16px;}}
+.pipeline-help {max-width:1100px;margin:0 auto;}
+.pipeline-help .card-body {padding:clamp(20px,3vw,40px);line-height:1.85;}
+.pipeline-help h2 {font-size:1.7rem;margin-bottom:1.25rem;}
+.pipeline-help h3 {font-size:1.25rem;margin-top:2.25rem;margin-bottom:1rem;color:var(--primary);}
+.pipeline-help li {margin-bottom:.55rem;}
+.pipeline-help code {overflow-wrap:anywhere;}
+.pipeline-help th {white-space:nowrap;}
+#ntcu-admin-main .pipeline-help td {max-width:none;min-width:130px;}
+/* Catalog editors preserve Acorn's visual tokens and collapse into one column on mobile. */
+.pipeline-dialog:has(.catalog-grid){width:min(1120px,calc(100vw - 32px));}
+.catalog-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.5rem;}
+.catalog-field{display:block;margin-bottom:1rem;}
+.catalog-field>span,.catalog-field legend{display:block;font-size:.95rem;margin-bottom:.4rem;font-weight:500;}
+.catalog-field legend{float:none;width:auto;}
+.catalog-checks{display:flex;gap:1.25rem;flex-wrap:wrap;}
+.catalog-checks input{accent-color:var(--primary,#199d63);}
+.catalog-actions{display:flex;justify-content:flex-end;gap:.75rem;margin-top:1.5rem;}
+.catalog-files,.catalog-picker{margin-top:1.5rem;}
+.catalog-files h3,.catalog-picker h3,.catalog-upload-box h3{font-size:1.15rem;}
+.catalog-upload-box,.catalog-drop{display:block;padding:1.5rem;border:2px dashed var(--separator,#ddd);border-radius:10px;}
+.catalog-drop.dragging{background:var(--primary-light,#dff4e8);border-color:var(--primary);}
+.catalog-selected{padding-left:1.5rem;margin-top:1rem;}
+.catalog-selected li{padding:.4rem 0;}
+.catalog-selected span{margin-right:.5rem;}
+.catalog-selected button{margin-right:.35rem;}
+@media(max-width:767px){.catalog-grid{grid-template-columns:1fr;gap:1rem;}}
+/* All management actions align to the right within their content area. */
+#ntcu-admin-main [data-close-dialog],
+.pipeline-dialog [data-close-dialog],
+#ntcu-admin-main form > button,
+.pipeline-dialog form > button,
+#catalog-video-upload {display:block;margin-left:auto;}
+#pipeline-content .d-flex:has(> button),
+.pipeline-dialog .d-flex:has(> button),
+.pipeline-actions {justify-content:flex-end;}
+.pipeline-actions {display:flex;flex-wrap:wrap;gap:.75rem;}
+#catalog-rows > tr > td:last-child,
+[data-catalog-list] thead th:last-child {text-align:right;}
+.catalog-actions,.pipeline-auth-links {flex-wrap:wrap;justify-content:flex-end;}
+.catalog-selected {counter-reset:catalog-order;padding-left:0;}
+.catalog-selected li {display:flex;align-items:center;gap:.5rem;counter-increment:catalog-order;}
+.catalog-selected li::before {content:counter(catalog-order) ".";}
+.catalog-selected li > span {flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;margin-right:0;}
+.catalog-selected li > button {flex-shrink:0;margin-right:0;}
+.pipeline-dialog li:has(> [data-preview]) {display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.pipeline-dialog [data-preview] {flex-shrink:0;margin-left:auto;}
+#ntcu-admin-main input[type=file],.pipeline-dialog input[type=file] {direction:rtl;text-align:right;}
+#ntcu-admin-main input[type=file]::file-selector-button,.pipeline-dialog input[type=file]::file-selector-button {margin-left:.75rem;margin-right:0;}
+/* Fixed page heading and course actions; reserve space so fields stay reachable. */
+#ntcu-admin-main.pipeline-pinned-layout {padding-top:calc(var(--pipeline-content-top,var(--pipeline-header-height,96px)) + 16px);}
+.pipeline-pinned-layout > .page-title-container {
+ position:fixed;top:0;left:var(--pipeline-frame-left);width:var(--pipeline-frame-width);
+ z-index:100;margin:0;padding:16px 0;background:var(--background,#f8f8f8);
+ border-bottom:1px solid var(--separator,#e5e5e5);
+}
+.pipeline-pinned-layout > .page-title-container p {margin-bottom:0;}
+html[data-mobile=true] .pipeline-pinned-layout > .page-title-container,
+html[data-placement=horizontal] .pipeline-pinned-layout > .page-title-container {top:var(--nav-size-slim,64px);}
+.catalog-inline-editor {padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
+.pipeline-pinned-layout .catalog-inline-editor .catalog-actions {
+ position:fixed;bottom:0;left:var(--pipeline-frame-left);width:var(--pipeline-frame-width);
+ z-index:100;margin:0;padding:16px 24px calc(16px + env(safe-area-inset-bottom,0px));
+ min-height:72px;background:var(--foreground,#fff);border-top:1px solid var(--separator,#e5e5e5);
+ box-shadow:0 -4px 16px #00000008;
+}
+@media(max-width:576px){.pipeline-pinned-layout .catalog-inline-editor .catalog-actions{padding-left:16px;padding-right:16px;}}
+/* Keep catalog search and actions directly beneath the fixed page heading. */
+.pipeline-pinned-layout [data-catalog-list] {padding-top:calc(var(--catalog-toolbar-height,120px) + 16px);}
+.pipeline-pinned-layout .catalog-toolbar {
+ position:fixed;top:var(--pipeline-header-height,96px);
+ left:var(--pipeline-frame-left);width:var(--pipeline-frame-width);
+ z-index:99;margin-bottom:0!important;border-radius:0 0 var(--border-radius-lg,12px) var(--border-radius-lg,12px);
+ box-shadow:0 4px 12px #00000008;
+}
+html[data-mobile=true] .pipeline-pinned-layout .catalog-toolbar,
+html[data-placement=horizontal] .pipeline-pinned-layout .catalog-toolbar {top:calc(var(--nav-size-slim,64px) + var(--pipeline-header-height,96px));}
+/* Editor navigation shares the fixed second header row with list search. */
+.pipeline-pinned-layout .catalog-inline-editor {margin-top:40px;}
+.pipeline-pinned-layout .catalog-editor-toolbar {
+ position:fixed;top:var(--pipeline-header-height,96px);
+ left:var(--pipeline-frame-left);width:var(--pipeline-frame-width);
+ z-index:99;display:flex;justify-content:flex-end;align-items:center;
+ min-height:56px;padding:8px 0;background:var(--background,#f8f8f8);
+}
+html[data-mobile=true] .pipeline-pinned-layout .catalog-editor-toolbar,
+html[data-placement=horizontal] .pipeline-pinned-layout .catalog-editor-toolbar {top:calc(var(--nav-size-slim,64px) + var(--pipeline-header-height,96px));}
+/* Reuse the fixed editor row for its title instead of repeating it inside the card. */
+.pipeline-pinned-layout .catalog-editor-toolbar {justify-content:space-between;gap:16px;}
+.catalog-editor-summary {flex:1;min-width:0;}
+.catalog-editor-summary h2 {font-size:1.25rem;margin:0 0 4px;}
+.catalog-editor-summary p {font-size:.85rem;margin:0;}
+.pipeline-pinned-layout .catalog-editor-toolbar > button {flex-shrink:0;}
+.catalog-inline-editor .catalog-grid {margin-top:0;}
+@media(max-width:576px){
+ .pipeline-pinned-layout .catalog-editor-toolbar {align-items:flex-start;}
+ .catalog-editor-summary p {max-width:100%;}
+ .pipeline-pinned-layout .catalog-inline-editor {margin-top:80px;}
+}
+
+/* Course availability is presented as one start/end time range. */
+.course-open-period{min-width:0;margin:0 0 18px;border:0;padding:0}.course-open-period>legend{float:none;width:auto;font-size:13px;font-weight:600;margin-bottom:10px}.course-open-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px}.course-open-range>label{min-width:0;margin-bottom:0}.course-open-separator{padding-bottom:10px}@media(max-width:576px){.course-open-range{grid-template-columns:minmax(0,1fr);gap:8px}.course-open-separator{text-align:center;padding:0}}
+
+.pipeline-auth-actions {display:flex;align-items:center;justify-content:flex-end;gap:16px;}
+.pipeline-auth-panel .pipeline-remember {display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:400;cursor:pointer;}
+.pipeline-auth-panel .pipeline-remember input {min-height:0;width:16px;height:16px;margin:0;accent-color:var(--primary,#1b9e62);}
+
+.pipeline-login-info {border:0;background:transparent;color:var(--primary,#1b9e62);font-size:1.25rem;vertical-align:middle;padding:4px 8px;cursor:pointer;}
+.pipeline-login-info:focus-visible {outline:2px solid currentColor;outline-offset:2px;border-radius:6px;}
+.pipeline-login-info-dialog {width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:14px;padding:24px;box-shadow:0 12px 48px #0003;color:var(--body,#333);}
+.pipeline-login-info-dialog::backdrop {background:rgb(0 0 0 / 35%);}
+.pipeline-login-info-dialog h2 {font-size:1.2rem;margin:0 0 16px;}
+.pipeline-login-info-dialog p {line-height:1.8;margin-bottom:20px;}
+.pipeline-login-info-dialog form {display:flex;justify-content:flex-end;}
+
+/* Text fields use one green border for mouse and keyboard focus. */
+#ntcu-admin-main .form-control:focus,
+#ntcu-admin-main .form-select:focus,
+#pipeline-dialog .form-control:focus,
+#pipeline-dialog .form-select:focus {
+  border:1px solid var(--primary,#1b9e62)!important;
+  outline:none!important;
+  box-shadow:none!important;
+}
+
+/* 登出鈕放在側欄登入者名稱旁；頁首不再顯示。 */
+#nav .user-container,html[data-placement] #nav .ntcu-sidebar-footer .user-container.ntcu-bottom-user {flex-direction:row;justify-content:center;align-items:center;gap:6px;}
+html[data-placement] #nav .ntcu-sidebar-footer .user-container.ntcu-bottom-user > a.user,#nav .user-container > a.user {width:auto!important;flex:0 0 auto;padding-left:0!important;padding-right:0!important;}
+.pipeline-logout-side {flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;}
+.pipeline-logout-side:hover,.pipeline-logout-side:focus-visible {background:#fff;color:var(--primary,#1b9e62);}
+.pipeline-logout-side:focus-visible {outline:2px solid #fff;outline-offset:2px;}
+.pipeline-locked .pipeline-logout-side {display:none;}
+.pipeline-pinned-layout > .page-title-container.pipeline-title-empty {padding:0;border-bottom:0;}
+
+/* 2026-12-01：側欄底部只留登入者與登出；選單區佔滿 Logo 與底部之間並自動捲動。 */
+html[data-placement] #nav .ntcu-sidebar-footer > .ntcu-bottom-tools,
+html[data-placement] #nav .ntcu-sidebar-footer:hover > .ntcu-bottom-tools,
+html[data-placement] #nav .ntcu-sidebar-footer:focus-within > .ntcu-bottom-tools {display:none !important;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer {border-top:1px solid rgba(255,255,255,.22) !important;padding:6px 0 !important;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-sidebar-userbar {justify-content:center !important;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .ntcu-bottom-user {flex:0 1 auto !important;}
+html[data-placement=vertical] #nav .nav-content {min-height:0;}
+html[data-placement=vertical] #nav .menu-container {flex:1 1 0% !important;min-height:0 !important;overflow-x:hidden;overflow-y:auto;}
+html[data-placement=vertical] #nav .ntcu-sidebar-footer .user-container.ntcu-bottom-user {height:auto !important;min-height:0 !important;}
+/* 側欄收合成圖示時，第二層群組只留圖示，文字與子選單隱藏。 */
+html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #menu .ntcu-group-menu {display:none !important;}

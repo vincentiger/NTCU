@@ -22,9 +22,16 @@ public static class AdminEndpoints
             if(denial is not null)return denial;
             var auth=await http.AuthenticateAsync(AdminSecurity.Scheme);
             if(auth.Principal is not null)http.User=auth.Principal;
+            if(required=="roles.manage" && !await AdminRegistration.IsSuperAdmin(http))
+                return Results.Json(new{error="僅超級管理者可管理角色與權限。"},statusCode:403);
             return await next(context);
         });
 
+        CourseSurveys.MapAdmin(admin);
+        LearnerAccounts.MapAdmin(admin);
+        Certificates.MapAdmin(admin);
+        AuditLogs.MapAdmin(admin);
+        LearnerRecords.MapAdmin(admin);
         admin.MapGet("/roles",async (AdminRoleStore roles)=>Results.Ok(await roles.ListRoles()));
         admin.MapGet("/assignments",async (AdminRoleStore roles)=>Results.Ok(await roles.ListAssignments()));
         admin.MapPost("/roles",async (RoleUpdateInput input,AdminRoleStore roles,HttpContext http)=>{
@@ -32,6 +39,14 @@ public static class AdminEndpoints
             await Audit(http,"角色權限維護",input.Role);return Results.Ok(new {message="角色權限已更新"});
         });
         admin.MapPost("/assignments",async (AssignRolesInput input,AdminRoleStore roles,TrainingDb db,HttpContext http)=>{
+            var applicant=await db.Members.FirstOrDefaultAsync(x=>x.Id==input.MemberId && x.AdminApprovalStatus!=null);
+            if(applicant is not null){
+                if(applicant.AdminApprovalStatus!="Approved")return Results.Conflict(new{error="請先透過註冊審核處理此申請。"});
+                if(input.Roles is not {Length:1} || !AdminRegistration.AssignableRoles.Contains(input.Roles[0]))return Results.BadRequest(new{error="已核准申請帳號須指定一個一般工作角色。"});
+                var before=applicant.AdminApprovedRole;applicant.AdminApprovedRole=input.Roles[0];
+                db.PipelineAudits.Add(PipelineEndpoints.Audit(http,"registration.role_updated",null,input.MemberId.ToString(),before??"",input.Roles[0],"超級管理者調整工作角色"));
+                await db.SaveChangesAsync();return Results.Ok(new{message="帳號角色已更新"});
+            }
             if(!await db.Members.AnyAsync(x=>x.Id==input.MemberId && x.EmailVerified))return Results.BadRequest(new {error="目標帳號不存在或尚未驗證Email"});
             try {await roles.Assign(input);}catch(ArgumentException ex){return Results.BadRequest(new {error=ex.Message});}
             await Audit(http,"管理員角色指派",$"memberId={input.MemberId}");return Results.Ok(new {message="帳號角色已更新"});
@@ -44,7 +59,7 @@ public static class AdminEndpoints
             completed = await (from e in db.Enrollments join c in db.Courses on e.CourseId equals c.Id
                 where e.WatchedSeconds>=c.RequiredSeconds && e.BestScore>=c.PassingScore select e.Id).CountAsync()
         }));
-        admin.MapGet("/courses", async (TrainingDb db) => await db.Courses.AsNoTracking().OrderBy(x=>x.Id)
+        admin.MapGet("/courses", async (TrainingDb db) => await db.Courses.AsNoTracking().Where(x=>x.OwnerId==null).OrderBy(x=>x.Id)
             .Select(x=>new {x.Id,x.Name,x.Category,x.Description,x.DurationSeconds,x.RequiredSeconds,x.PassingScore,x.VideoUrl,x.Published}).ToListAsync());
         admin.MapPost("/courses", async (CourseInput req, TrainingDb db, HttpContext http) =>
         {
@@ -53,6 +68,7 @@ public static class AdminEndpoints
                 (req.VideoUrl is not null && (req.VideoUrl.Length>300 || !(req.VideoUrl.StartsWith("/media/") || req.VideoUrl.StartsWith("/hls/")))))
                 return Results.BadRequest(new {error="課程資料無效：請檢查名稱、影片長度、觀看門檻與成績門檻。影片路徑限 /media/ 或 /hls/。"});
             Course? course = req.Id>0 ? await db.Courses.FindAsync(req.Id) : null;
+            if(course?.OwnerId is not null) return Results.Conflict(new {error="此課程由新版影音流程管理，不能使用舊版介面覆寫。"});
             if (req.Id>0 && course is null) return Results.NotFound();
             if(course is null) { course=new Course();db.Courses.Add(course); }
             course.Name=req.Name.Trim();course.Category=(req.Category??"").Trim();course.Description=(req.Description??"").Trim();
@@ -84,22 +100,35 @@ public static class AdminEndpoints
             return Results.Ok(new {message="行事曆排程已更新，前台重新整理後生效。"});
         });
 
-        admin.MapGet("/members", async (TrainingDb db) => await db.Members.AsNoTracking().OrderByDescending(x=>x.RegisteredUtc)
-            .Select(x=>new {x.Id,x.Name,x.Email,x.County,x.Organization,x.TeacherCategory,x.EmailVerified,x.RegisteredUtc}).Take(500).ToListAsync());
-        admin.MapGet("/learning", async (TrainingDb db) => await (from e in db.Enrollments.AsNoTracking()
+        // q（選填）：以姓名、Email、單位、縣市搜尋；另附選課數與完成數（舊版公開課程與已上架課程）。超級管理者不列出。
+        admin.MapGet("/members", async (string? q,TrainingDb db,AdminRoleStore roles,IConfiguration config) => {
+            var (staff,systemAdmins)=await roles.AssignedMemberIds();
+            var bootstrap=AdminSecurity.BootstrapEmail(config);
+            var query=db.Members.AsNoTracking().Where(x=>!systemAdmins.Contains(x.Id));
+            if(!string.IsNullOrWhiteSpace(bootstrap))query=query.Where(x=>x.Email!=bootstrap);
+            q=q?.Trim();
+            if(!string.IsNullOrEmpty(q)){if(q.Length>100)q=q[..100];query=query.Where(x=>x.Name.Contains(q)||x.Email.Contains(q)||x.Organization.Contains(q)||x.County.Contains(q));}
+            return await query.OrderByDescending(x=>x.RegisteredUtc)
+                .Select(x=>new {x.Id,x.Name,x.Email,x.County,x.Organization,x.TeacherCategory,x.EmailVerified,x.RegisteredUtc,AdminAccount=x.AdminApprovalStatus!=null||staff.Contains(x.Id),x.LearnerStatus,x.LearnerStatusReason,x.LearnerStatusUtc,
+                    Enrolled=(from e in db.Enrollments join c in db.Courses on e.CourseId equals c.Id where e.MemberId==x.Id&&(c.OwnerId==null||c.Published) select e).Count(),
+                    Completed=(from e in db.Enrollments join c in db.Courses on e.CourseId equals c.Id where e.MemberId==x.Id&&(c.OwnerId==null||c.Published)&&(e.PassedUtc!=null||e.WatchedSeconds>=c.RequiredSeconds&&e.BestScore>=c.PassingScore) select e).Count()})
+                .Take(500).ToListAsync();
+        });
+        // memberId（選填）：只列出該學員的選課紀錄（舊版公開課程與已上架課程；未上架的私人課程不列出）。
+        admin.MapGet("/learning", async (int? memberId,TrainingDb db) => await (from e in db.Enrollments.AsNoTracking()
             join c in db.Courses on e.CourseId equals c.Id join m in db.Members on e.MemberId equals m.Id
-            orderby e.EnrolledUtc descending select new {e.Id,Member=m.Name,Course=c.Name,e.WatchedSeconds,c.RequiredSeconds,e.BestScore,c.PassingScore,e.EnrolledUtc,
-                Completed=e.WatchedSeconds>=c.RequiredSeconds && e.BestScore>=c.PassingScore}).Take(1000).ToListAsync());
-        admin.MapGet("/questions", async (TrainingDb db) => await db.ExamQuestions.AsNoTracking().OrderBy(x=>x.CourseId).ThenBy(x=>x.Order).ToListAsync());
+            where (c.OwnerId==null||c.Published) && (memberId==null||e.MemberId==memberId) orderby e.EnrolledUtc descending select new {e.Id,Member=m.Name,Course=c.Name,e.WatchedSeconds,c.RequiredSeconds,e.BestScore,c.PassingScore,e.EnrolledUtc,
+                Completed=e.PassedUtc!=null || e.WatchedSeconds>=c.RequiredSeconds && e.BestScore>=c.PassingScore,e.MemberId,e.CourseId,c.Code,c.StartsAt,c.EndsAt,e.PassedUtc,e.AwardedHours,CourseHours=c.Hours}).Take(1000).ToListAsync());
+        admin.MapGet("/questions", async (TrainingDb db) => await db.ExamQuestions.AsNoTracking().Where(q=>db.Courses.Any(c=>c.Id==q.CourseId&&c.OwnerId==null)).OrderBy(x=>x.CourseId).ThenBy(x=>x.Order).ToListAsync());
         admin.MapPost("/questions", async (QuestionInput req, TrainingDb db, HttpContext http) =>
         {
-            if(req.CourseId<1 || !await db.Courses.AnyAsync(x=>x.Id==req.CourseId) || string.IsNullOrWhiteSpace(req.Prompt) || req.Prompt.Length>1000 ||
+            if(req.CourseId<1 || !await db.Courses.AnyAsync(x=>x.Id==req.CourseId&&x.OwnerId==null) || string.IsNullOrWhiteSpace(req.Prompt) || req.Prompt.Length>1000 ||
                req.Order<1 || req.Options is null || req.Options.Length<2 || req.Options.Length>6 || req.Options.Any(x=>string.IsNullOrWhiteSpace(x) || x.Length>500) ||
                req.CorrectIndex<0 || req.CorrectIndex>=req.Options.Length) return Results.BadRequest(new {error="題庫欄位不完整，請提供 2～6 個選項及有效正解索引。"});
             bool used=await db.ExamQuestions.AnyAsync(x=>x.CourseId==req.CourseId && x.Order==req.Order && x.Id!=req.Id);
             if(used)return Results.BadRequest(new {error="同一課程的題目排序不可重複。"});
             var q=req.Id>0?await db.ExamQuestions.FindAsync(req.Id):null;
-            if(req.Id>0 && q is null)return Results.NotFound();
+            if(req.Id>0 && (q is null||!await db.Courses.AnyAsync(x=>x.Id==q.CourseId&&x.OwnerId==null)))return Results.NotFound();
             if(q is null){q=new ExamQuestion();db.ExamQuestions.Add(q);}
             q.CourseId=req.CourseId;q.Order=req.Order;q.Prompt=req.Prompt.Trim();q.OptionsJson=JsonSerializer.Serialize(req.Options);q.CorrectIndex=req.CorrectIndex;
             await db.SaveChangesAsync();await Audit(http,"題庫維護",$"questionId={q.Id}");return Results.Ok(new {q.Id,message="題庫已儲存。"});
@@ -139,7 +168,7 @@ public static class AdminEndpoints
         });
         admin.MapGet("/reports/learning.csv", async (TrainingDb db) => {
             var rows=await (from e in db.Enrollments.AsNoTracking() join c in db.Courses on e.CourseId equals c.Id
-                join m in db.Members on e.MemberId equals m.Id orderby e.Id select new {m.Name,m.County,m.Organization,Course=c.Name,e.WatchedSeconds,c.RequiredSeconds,e.BestScore,c.PassingScore}).ToListAsync();
+                join m in db.Members on e.MemberId equals m.Id where c.OwnerId==null orderby e.Id select new {m.Name,m.County,m.Organization,Course=c.Name,e.WatchedSeconds,c.RequiredSeconds,e.BestScore,c.PassingScore}).ToListAsync();
             var csv=new StringBuilder("\uFEFF學員,縣市,服務單位,課程,有效觀看秒數,應觀看秒數,最高成績,及格門檻,完成狀態\r\n");
             foreach(var x in rows) csv.AppendJoin(',',Csv(x.Name),Csv(x.County),Csv(x.Organization),Csv(x.Course),x.WatchedSeconds,x.RequiredSeconds,x.BestScore,x.PassingScore,
                 Csv(x.WatchedSeconds>=x.RequiredSeconds&&x.BestScore>=x.PassingScore?"已完成":"未完成")).Append("\r\n");
@@ -157,11 +186,17 @@ public static class AdminEndpoints
         if(s.Length>0 && "=+-@\t\r".Contains(s[0]))s="'"+s;
         return "\""+s.Replace("\"","\"\"")+"\"";
     }
-    private static async Task Audit(HttpContext http,string action,string target) {
+    internal static async Task Audit(HttpContext http,string action,string target) {
         var env=http.RequestServices.GetRequiredService<IWebHostEnvironment>();
         var file=Path.Combine(env.ContentRootPath,"App_Data","admin-actions.jsonl");
         var entry=JsonSerializer.Serialize(new {time=DateTime.UtcNow,memberId=http.User.FindFirstValue(ClaimTypes.NameIdentifier),action,target});
         await File.AppendAllTextAsync(file,entry+Environment.NewLine);
+        // 同步寫入資料庫稽核表，讓「循跡紀錄查詢」能一併查到公告、問答、題庫等舊模組的操作。
+        // 使用獨立 scope，避免連帶儲存呼叫端尚未提交的變更。
+        using var scope=http.RequestServices.GetRequiredService<IServiceScopeFactory>().CreateScope();
+        var db=scope.ServiceProvider.GetRequiredService<TrainingDb>();
+        db.PipelineAudits.Add(PipelineEndpoints.Audit(http,action,null,target,"","",""));
+        await db.SaveChangesAsync();
     }
 }
 public sealed record CourseInput(int Id,string Name,string? Category,string? Description,int DurationSeconds,int RequiredSeconds,int PassingScore,string? VideoUrl,bool Published);

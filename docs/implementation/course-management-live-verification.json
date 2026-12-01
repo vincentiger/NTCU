@@ -1,0 +1,39 @@
+{
+  "Web": "ok",
+  "Media": "media",
+  "Courses": [
+    {
+      "CsvStatus": 200,
+      "CourseId": 4,
+      "Questions": 0,
+      "Progress": 0,
+      "Chapters": 0,
+      "Revision": 1
+    },
+    {
+      "CsvStatus": 200,
+      "CourseId": 3,
+      "Questions": 0,
+      "Progress": 0,
+      "Chapters": 1,
+      "Revision": 1
+    },
+    {
+      "CsvStatus": 200,
+      "CourseId": 2,
+      "Questions": 0,
+      "Progress": 0,
+      "Chapters": 1,
+      "Revision": 1
+    },
+    {
+      "CsvStatus": 200,
+      "CourseId": 1,
+      "Questions": 0,
+      "Progress": 0,
+      "Chapters": 1,
+      "Revision": 1
+    }
+  ],
+  "HelpIncludesB02": true
+}

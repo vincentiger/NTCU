@@ -1,4 +1,4 @@
-/* NTCU V12: account on the left; Acorn utilities hidden below it until hovered/focused. */
+/* NTCU V12: account on the left; V13 CSS keeps the utility row visible. */
 (function () {
   'use strict';
   function init() {
@@ -24,11 +24,11 @@
     bar.appendChild(user);
     user.classList.add('ntcu-bottom-user');
     var name = user.querySelector('.name');
-    if (name) name.textContent = 'Vincent';
+    if (name) name.textContent = '管理員';
     var anchor = user.querySelector('a.user');
     if (anchor) {
-      anchor.setAttribute('aria-label', 'Vincent，管理員選單');
-      anchor.setAttribute('title', 'Vincent，管理員選單');
+      anchor.setAttribute('aria-label', '管理員選單');
+      anchor.setAttribute('title', '管理員選單');
     }
     var redundant = footer.querySelector('.ntcu-tools-toggle');
     if (redundant) redundant.remove();

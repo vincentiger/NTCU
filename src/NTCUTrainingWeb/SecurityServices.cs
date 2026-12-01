@@ -27,24 +27,38 @@ public static class Passwords
         catch { return false; }
     }
 }
-public sealed class MailService(IConfiguration config, IWebHostEnvironment env, ILogger<MailService> logger)
+public sealed class MailService(IConfiguration config, IWebHostEnvironment env, IHttpClientFactory clients)
 {
-    public bool IsConfigured => !string.IsNullOrWhiteSpace(config["Email:Host"]) && !string.IsNullOrWhiteSpace(config["Email:From"]);
-    public async Task SendAsync(string to, string title, string body)
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(config["Resend:ApiKey"]) && !string.IsNullOrWhiteSpace(config["Email:From"]);
+    public string? PublicBaseUrl => Uri.TryCreate(config["Email:PublicBaseUrl"],UriKind.Absolute,out var uri)
+        && (uri.Scheme=="https" || (env.IsDevelopment() && uri.Scheme=="http" && uri.IsLoopback))
+        && string.IsNullOrEmpty(uri.UserInfo) && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment)
+        ? uri.AbsoluteUri.TrimEnd('/') : null;
+    public async Task SendAsync(string to, string title, string body,string? idempotencyKey=null)
     {
         if (!IsConfigured)
         {
-            if (env.IsDevelopment()) { logger.LogInformation("DEV mail for {Email}: {Title} - {Body}", to, title, body); return; }
-            throw new InvalidOperationException("Production SMTP is not configured.");
+            if (env.IsDevelopment()) return;
+            throw new MailDeliveryException();
         }
-        using var smtp = new SmtpClient(config["Email:Host"], config.GetValue("Email:Port",587))
+        using var request=new HttpRequestMessage(HttpMethod.Post,"https://api.resend.com/emails");
+        request.Headers.Authorization=new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",config["Resend:ApiKey"]);
+        request.Headers.UserAgent.ParseAdd("NTCU-LMS/1.0");
+        if(idempotencyKey!=null)request.Headers.Add("Idempotency-Key",idempotencyKey);
+        request.Content=JsonContent.Create(new {from=config["Email:From"],to=new[]{to},subject=title,text=body});
+        try
         {
-            EnableSsl = config.GetValue("Email:EnableSsl", true),
-            Credentials = new NetworkCredential(config["Email:User"],config["Email:Password"])
-        };
-        using var msg = new MailMessage(config["Email:From"]!, to, title, body);
-        await smtp.SendMailAsync(msg);
+            using var client=clients.CreateClient("Resend");
+            using var response=await client.SendAsync(request);
+            if(!response.IsSuccessStatusCode)throw new MailDeliveryException();
+        }
+        catch(HttpRequestException){throw new MailDeliveryException();}
+        catch(OperationCanceledException){throw new MailDeliveryException();}
     }
+}
+public sealed class MailDeliveryException : Exception
+{
+    public MailDeliveryException() : base("郵件服務暫時無法寄送通知。") {}
 }
 public sealed class TokenService(IDataProtectionProvider protection)
 {
