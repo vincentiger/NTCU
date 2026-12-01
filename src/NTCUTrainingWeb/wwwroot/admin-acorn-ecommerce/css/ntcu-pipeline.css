@@ -64,11 +64,11 @@
 #ntcu-admin-main input[type=file],.pipeline-dialog input[type=file] {direction:rtl;text-align:right;}
 #ntcu-admin-main input[type=file]::file-selector-button,.pipeline-dialog input[type=file]::file-selector-button {margin-left:.75rem;margin-right:0;}
 /* Fixed page heading and course actions; reserve space so fields stay reachable. */
-#ntcu-admin-main.pipeline-pinned-layout {padding-top:calc(var(--pipeline-content-top,var(--pipeline-header-height,96px)) + 16px);}
+#ntcu-admin-main.pipeline-pinned-layout {padding-top:calc(var(--pipeline-content-top,var(--pipeline-header-height,96px)) + 8px);}
 .pipeline-pinned-layout > .page-title-container {
  position:fixed;top:0;left:var(--pipeline-frame-left);width:var(--pipeline-frame-width);
- z-index:100;margin:0;padding:16px 0;background:var(--background,#f8f8f8);
- border-bottom:1px solid var(--separator,#e5e5e5);
+ z-index:100;margin:0;padding:14px 0 8px;background:var(--background,#f8f8f8);
+ border-bottom:0;
 }
 .pipeline-pinned-layout > .page-title-container p {margin-bottom:0;}
 html[data-mobile=true] .pipeline-pinned-layout > .page-title-container,
@@ -160,3 +160,11 @@ html[data-placement=vertical] #nav .menu-container {flex:1 1 0% !important;min-h
 html[data-placement=vertical] #nav .ntcu-sidebar-footer .user-container.ntcu-bottom-user {height:auto !important;min-height:0 !important;}
 /* 側欄收合成圖示時，第二層群組只留圖示，文字與子選單隱藏。 */
 html[data-placement=vertical][data-behaviour=unpinned]:not([data-menu-animate=show]) #menu .ntcu-group-menu {display:none !important;}
+/* 2026-12-01：後台每頁統一標題：粗體深色標題＋綠色短底線＋灰色副標，與內容間距縮小。 */
+#ntcu-admin-main .ntcu-page-title h1 {font-size:24px;font-weight:700;line-height:1.25;color:var(--body,#2b2b2b);margin:0;padding-bottom:8px;position:relative;}
+#ntcu-admin-main .ntcu-page-title h1::after {content:"";position:absolute;left:0;bottom:0;width:40px;height:3px;border-radius:2px;background:var(--primary,#1b9e62);}
+#ntcu-admin-main .ntcu-page-title p {margin:6px 0 0;font-size:13px;color:var(--muted,#8a8a8a);}
+/* 列表頁：表格在卡片內捲動、分頁列固定在視窗底部，外層不再多出整頁捲動。 */
+body:has(#ntcu-admin-main .cm-exam-scroll) {padding-bottom:0 !important;}
+body:has(#ntcu-admin-main .cm-exam-scroll) main {padding-bottom:0 !important;}
+#ntcu-admin-main .cm-list-workspace {padding-bottom:0;}

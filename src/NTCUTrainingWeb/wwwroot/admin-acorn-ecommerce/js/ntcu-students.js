@@ -9,8 +9,8 @@ const statusBadge=(s,esc)=>{const [t,c]=STATUS[s]||[s||'—','secondary'];return
 
 function mount(content,{api,esc,message,dialog,closeDialog,can}){
  const canLearning=can('learning.read'),canManage=can('members.manage');
- let rows=[],timer=0,seq=0;
- content.innerHTML=`<div class="card"><div class="card-body">
+ let rows=[],timer=0,seq=0,page=1,size=20;
+ content.innerHTML=`<div class="card cm-list-card"><div class="card-body pb-0">
   <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
    <label class="form-label mb-0 flex-grow-1" style="min-width:220px">搜尋<input class="form-control" id="students-q" type="search" maxlength="100" placeholder="姓名、Email、服務單位或縣市"></label>
    <label class="form-label mb-0">授權狀態<select class="form-select" id="students-status"><option value="">全部</option><option value="Approved">已授權</option><option value="Pending">待核可</option><option value="Suspended">已停權</option><option value="Rejected">未通過</option></select></label>
@@ -19,14 +19,15 @@ function mount(content,{api,esc,message,dialog,closeDialog,can}){
    <button type="button" class="btn btn-outline-primary ms-auto" id="students-csv">匯出 CSV</button>
   </div>
   <div id="students-summary" class="text-muted mb-2" role="status">載入中…</div>
-  <div id="students-list"></div>
- </div></div>`;
+  </div>
+  <div class="table-responsive cm-exam-scroll" id="students-list"></div>
+  <nav class="cm-pager" id="students-pager" aria-label="學員清單分頁"></nav></div>`;
  const $=s=>content.querySelector(s);
 
  async function load(){
   const my=++seq,q=$('#students-q').value.trim();
   try{const data=await api('/api/admin/members'+(q?'?q='+encodeURIComponent(q):''));if(my!==seq||!content.isConnected)return;rows=data;render();}
-  catch(e){if(my!==seq||!content.isConnected)return;rows=[];$('#students-summary').textContent='';$('#students-list').innerHTML=`<div class="alert alert-warning mb-0">${esc(e.message)}</div>`;}
+  catch(e){if(my!==seq||!content.isConnected)return;rows=[];$('#students-summary').textContent='';$('#students-list').innerHTML=`<div class="alert alert-warning m-3">${esc(e.message)}</div>`;$('#students-pager').innerHTML='';}
  }
  function filtered(){
   const kind=$('#students-kind').value,ver=$('#students-verified').value,st=$('#students-status').value;
@@ -36,15 +37,19 @@ function mount(content,{api,esc,message,dialog,closeDialog,can}){
   const list=filtered(),pending=rows.filter(r=>!r.adminAccount&&r.learnerStatus==='Pending').length;
   $('#students-summary').innerHTML=esc(`共 ${list.length} 位`+(rows.length>=500?'（僅顯示最近註冊的 500 位，請用搜尋縮小範圍）':''))+
    (pending?`　<a href="#roles">${pending} 位待核可，前往「角色與稽核」審核</a>`:'');
-  if(!list.length){$('#students-list').innerHTML='<p class="text-muted mb-0">沒有符合條件的學員。</p>';return;}
-  $('#students-list').innerHTML=`<div class="table-responsive"><table class="table align-middle"><thead><tr><th>姓名</th><th>授權狀態</th><th>Email</th><th>縣市／服務單位</th><th class="text-center">選課</th><th class="text-center">已完成</th><th>註冊日期</th><th class="text-end">操作</th></tr></thead><tbody>${list.map(r=>`<tr>
+  const pages=Math.max(1,Math.ceil(list.length/size));if(page>pages)page=pages;const start=(page-1)*size,shown=list.slice(start,start+size);
+  const nums=[...new Set([1,page-1,page,page+1,pages])].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b);let last=0;
+  $('#students-pager').innerHTML=`<span class="cm-pager-info">第 ${list.length?start+1:0}–${start+shown.length} 筆，共 ${list.length.toLocaleString()} 筆</span><label class="cm-pager-size">每頁<select id="students-size" class="form-select">${[10,20,50,100].map(n=>`<option value="${n}" ${n===size?'selected':''}>${n}</option>`).join('')}</select>筆</label><div class="cm-pager-pages"><button type="button" class="btn btn-outline-primary" data-page="${page-1}" ${page<=1?'disabled':''}>上一頁</button>${nums.map(n=>{const gap=n-last>1?'<span class="cm-pager-gap">…</span>':'';last=n;return gap+`<button type="button" class="btn ${n===page?'btn-primary':'btn-outline-primary'}" data-page="${n}" ${n===page?'aria-current="page"':''}>${n}</button>`;}).join('')}<button type="button" class="btn btn-outline-primary" data-page="${page+1}" ${page>=pages?'disabled':''}>下一頁</button></div>`;
+  if(!list.length){$('#students-list').innerHTML='<p class="text-muted text-center py-4 mb-0">沒有符合條件的學員。</p>';fit();return;}
+  $('#students-list').innerHTML=`<table class="table align-middle mb-0"><thead><tr><th>姓名</th><th>授權狀態</th><th>Email</th><th>縣市／服務單位</th><th class="text-center">選課</th><th class="text-center">已完成</th><th>註冊日期</th><th class="text-end">操作</th></tr></thead><tbody>${shown.map(r=>`<tr>
    <td>${esc(r.name)}${r.adminAccount?' <span class="badge bg-outline-secondary">後台帳號</span>':''}</td>
    <td>${r.adminAccount?'—':statusBadge(r.learnerStatus,esc)}${!r.adminAccount&&r.learnerStatusReason&&r.learnerStatus!=='Approved'?`<div><small class="text-muted">${esc(r.learnerStatusReason)}</small></div>`:''}</td>
    <td>${esc(r.email)}${r.emailVerified?'':' <span class="badge bg-outline-warning">未驗證</span>'}</td>
    <td>${esc(r.county)}${r.county&&r.organization?'／':''}${esc(r.organization)}</td>
    <td class="text-center">${r.enrolled}</td><td class="text-center">${r.completed}</td>
    <td>${fmtDate(r.registeredUtc)}</td>
-   <td class="text-end text-nowrap"><button type="button" class="btn btn-sm btn-outline-primary" data-student="${r.id}">學習紀錄</button>${canManage&&!r.adminAccount&&r.learnerStatus==='Approved'?` <button type="button" class="btn btn-sm btn-outline-danger" data-suspend="${r.id}">停權</button>`:''}${canManage&&!r.adminAccount&&r.learnerStatus==='Suspended'?` <button type="button" class="btn btn-sm btn-outline-success" data-restore="${r.id}">復權</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+   <td class="text-end text-nowrap"><button type="button" class="btn btn-sm btn-outline-primary" data-student="${r.id}">學習紀錄</button>${canManage&&!r.adminAccount&&r.learnerStatus==='Approved'?` <button type="button" class="btn btn-sm btn-outline-danger" data-suspend="${r.id}">停權</button>`:''}${canManage&&!r.adminAccount&&r.learnerStatus==='Suspended'?` <button type="button" class="btn btn-sm btn-outline-success" data-restore="${r.id}">復權</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+  fit();
  }
  async function detail(id){
   const r=rows.find(x=>x.id===id);if(!r)return;
@@ -99,8 +104,13 @@ function mount(content,{api,esc,message,dialog,closeDialog,can}){
   const blob=new Blob(['﻿'+[head.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`學員清單_${new Date().toISOString().slice(0,10)}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  }
- $('#students-q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,300);});
- for(const id of ['#students-kind','#students-verified','#students-status'])$(id).onchange=render;
+ $('#students-q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{page=1;load();},300);});
+ for(const id of ['#students-kind','#students-verified','#students-status'])$(id).onchange=()=>{page=1;render();};
+ function fit(){const box=$('#students-list'),pager=$('#students-pager');if(!box||!pager)return;const top=box.getBoundingClientRect().top+window.scrollY;box.style.maxHeight=Math.max(260,window.innerHeight-top-pager.offsetHeight-24)+'px';}
+ $('#students-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;page=Number(b.dataset.page);render();$('#students-list').scrollTop=0;};
+ $('#students-pager').onchange=e=>{if(e.target.id!=='students-size')return;size=Number(e.target.value);page=1;render();};
+ const onResize=()=>{if(!content.isConnected){window.removeEventListener('resize',onResize);return;}fit();};
+ window.addEventListener('resize',onResize);
  $('#students-csv').onclick=exportCsv;
  $('#students-list').addEventListener('click',e=>{
   const b=e.target.closest('[data-student],[data-suspend],[data-restore]');if(!b)return;
